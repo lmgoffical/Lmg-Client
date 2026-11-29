@@ -980,7 +980,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 	private void remadeCosmetics(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		scene(world);
 		world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
-		String[] cats = {"hats", "glasses", "ears", "tails", "wings", "auras", "capes"};
+		String[] cats = {"hats", "glasses", "faces", "ears", "necks", "backs", "shoulders", "tails", "feet", "wings", "auras", "capes"};
 		int outfits = ctx.computeOnClient(mc -> {
 			int most = 0;
 			for (String cat : cats) most = Math.max(most, dev.lmg.client.cosmetic.CosmeticRegistry.inCategory(cat).size());
