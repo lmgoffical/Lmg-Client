@@ -1286,12 +1286,14 @@ public class ShowcaseTest implements FabricClientGameTest {
 			c.equipped.clear();
 			c.pets.clear();
 			if (!off) {
+				// the heaviest of each kind, so cosmetics cost the most they can
 				c.equipped.put("capes", "cape_aurora");
-				c.equipped.put("wings", "wings_fairy");
-				c.equipped.put("hats", "hat_flowers");
-				c.equipped.put("tails", "tail_fox");
-				c.equipped.put("auras", "aura_leaves");
-				c.equipped.put("glasses", "glasses_heart");
+				c.equipped.put("wings", "wings_angel");
+				c.equipped.put("hats", "hat_crown");
+				c.equipped.put("ears", "ears_axolotl");
+				c.equipped.put("tails", "tail_robot");
+				c.equipped.put("auras", "aura_runes");
+				c.equipped.put("glasses", "glasses_pixel");
 				for (String type : new String[]{"FOX", "CAT", "PARROT"}) {
 					var pet = new dev.lmg.client.pet.PetConfig();
 					pet.type = type;
