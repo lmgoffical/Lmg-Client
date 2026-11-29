@@ -68,8 +68,19 @@ async function tellDiscord(row: {
   id: number; count: number; installs: number; version: string; minecraft: string; edition: string;
   summary: string; mentions_lmg: boolean; report: string; first: boolean;
 }) {
-  const hook = Deno.env.get("DISCORD_CRASH_WEBHOOK");
-  if (!hook || !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(hook)) return;
+  // tidy what was pasted into the secret: spaces, quotes, a "name=" prefix
+  const hook = (Deno.env.get("DISCORD_CRASH_WEBHOOK") ?? "").trim().replace(/^DISCORD_CRASH_WEBHOOK\s*=\s*/, "")
+    .replace(/^["'<]+|["'>]+$/g, "").trim();
+  if (!hook) {
+    console.log("discord: no DISCORD_CRASH_WEBHOOK secret set");
+    return;
+  }
+  if (!/^https:\/\/((ptb|canary)\.)?(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+/.test(hook)) {
+    // never log the secret itself, only its shape
+    const host = /^https?:\/\/([^/]+)/.exec(hook)?.[1] ?? "(not a link)";
+    console.log(`discord: secret isn't a webhook link (host ${host}, ${hook.length} chars)`);
+    return;
+  }
   const title = row.first ? `New crash #${row.id}` : `Crash #${row.id} happened again (${row.count} times)`;
   const embed = {
     title,
@@ -87,9 +98,12 @@ async function tellDiscord(row: {
   form.append("payload_json", JSON.stringify({ username: "Lmg crash reports", embeds: [embed], allowed_mentions: { parse: [] } }));
   form.append("files[0]", new Blob([row.report], { type: "text/plain" }), `crash-${row.id}.txt`);
   try {
-    await fetch(hook, { method: "POST", body: form });
-  } catch (_) {
+    const res = await fetch(hook, { method: "POST", body: form });
+    if (!res.ok) console.log(`discord: webhook answered ${res.status} ${(await res.text()).slice(0, 200)}`);
+    else console.log("discord: sent");
+  } catch (e) {
     // Discord being down never loses the report: it's already stored.
+    console.log(`discord: couldn't reach it (${e})`);
   }
 }
 
