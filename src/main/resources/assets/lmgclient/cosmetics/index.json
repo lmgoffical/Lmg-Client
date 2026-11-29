@@ -800,6 +800,206 @@
    "description": "Wings made of layered leaves that rustle as they flap.",
    "tintable": true,
    "defaultColor": "#5DBB4A"
+  },
+  {
+   "id": "face_mustache",
+   "name": "Handlebar Mustache",
+   "category": "faces",
+   "description": "A proper curly handlebar mustache. It twitches when you talk to people.",
+   "tintable": true,
+   "defaultColor": "#3A2618"
+  },
+  {
+   "id": "face_beard",
+   "name": "Wizard Beard",
+   "category": "faces",
+   "description": "A long flowing beard with a mustache. It sways as you walk.",
+   "tintable": true,
+   "defaultColor": "#E8E4DC"
+  },
+  {
+   "id": "face_bandana",
+   "name": "Bandana",
+   "category": "faces",
+   "description": "An outlaw bandana over your nose and mouth, with a knot at the back. The point flutters as you move.",
+   "tintable": true,
+   "defaultColor": "#C8202A"
+  },
+  {
+   "id": "face_clown",
+   "name": "Clown Nose",
+   "category": "faces",
+   "description": "A shiny red clown nose and rosy cheeks. Honk.",
+   "tintable": true,
+   "defaultColor": "#E8202A"
+  },
+  {
+   "id": "face_pipe",
+   "name": "Wooden Pipe",
+   "category": "faces",
+   "description": "A curved wooden pipe with a glowing bowl and little puffs of smoke.",
+   "tintable": true,
+   "defaultColor": "#7A4A2A"
+  },
+  {
+   "id": "neck_scarf",
+   "name": "Striped Scarf",
+   "category": "necks",
+   "description": "A chunky striped scarf wrapped round your neck, with ends that flap in the wind.",
+   "tintable": true,
+   "defaultColor": "#2E7BE8"
+  },
+  {
+   "id": "neck_bowtie",
+   "name": "Bowtie",
+   "category": "necks",
+   "description": "A dapper bowtie with a little polka dot pattern.",
+   "tintable": true,
+   "defaultColor": "#C8202A"
+  },
+  {
+   "id": "neck_chain",
+   "name": "Gold Chain",
+   "category": "necks",
+   "description": "A heavy gold chain with a big star medallion that swings as you walk.",
+   "tintable": false,
+   "defaultColor": "#F5C542"
+  },
+  {
+   "id": "neck_lei",
+   "name": "Flower Lei",
+   "category": "necks",
+   "description": "A Hawaiian flower lei draped round your neck. Aloha.",
+   "tintable": true,
+   "defaultColor": "#FF6FA8"
+  },
+  {
+   "id": "neck_bell",
+   "name": "Bell Collar",
+   "category": "necks",
+   "description": "A leather collar with a golden jingle bell that swings.",
+   "tintable": true,
+   "defaultColor": "#B83030"
+  },
+  {
+   "id": "back_backpack",
+   "name": "Adventure Pack",
+   "category": "backs",
+   "description": "A canvas backpack with a bedroll strapped on top and a lantern clipped to the side.",
+   "tintable": true,
+   "defaultColor": "#7A8A4A"
+  },
+  {
+   "id": "back_jetpack",
+   "name": "Jetpack",
+   "category": "backs",
+   "description": "Twin-tank jetpack with flickering exhaust flames. The colour sets the paint.",
+   "tintable": true,
+   "defaultColor": "#D83A3A"
+  },
+  {
+   "id": "back_guitar",
+   "name": "Guitar",
+   "category": "backs",
+   "description": "An acoustic guitar slung across your back on a strap.",
+   "tintable": true,
+   "defaultColor": "#C8843A"
+  },
+  {
+   "id": "back_swords",
+   "name": "Twin Katanas",
+   "category": "backs",
+   "description": "Two katanas crossed on your back in lacquered sheaths.",
+   "tintable": true,
+   "defaultColor": "#2A2A34"
+  },
+  {
+   "id": "back_shell",
+   "name": "Turtle Shell",
+   "category": "backs",
+   "description": "A domed turtle shell with hex plates and a carved rim.",
+   "tintable": true,
+   "defaultColor": "#4E9A3A"
+  },
+  {
+   "id": "shoulder_parrot",
+   "name": "Parrot",
+   "category": "shoulders",
+   "description": "A bright parrot that sits on your shoulder, bobs its head and flaps when you run.",
+   "tintable": true,
+   "defaultColor": "#E8302A"
+  },
+  {
+   "id": "shoulder_cat",
+   "name": "Shoulder Cat",
+   "category": "shoulders",
+   "description": "A tiny cat curled up on your shoulder. Its tail swishes and its ears twitch.",
+   "tintable": true,
+   "defaultColor": "#E8923A"
+  },
+  {
+   "id": "shoulder_dragon",
+   "name": "Baby Dragon",
+   "category": "shoulders",
+   "description": "A little dragon perched on your shoulder, flapping its wings and puffing tiny sparks.",
+   "tintable": true,
+   "defaultColor": "#3AA86A"
+  },
+  {
+   "id": "shoulder_slime",
+   "name": "Slime Buddy",
+   "category": "shoulders",
+   "description": "A wobbly little slime cube that bounces on your shoulder.",
+   "tintable": true,
+   "defaultColor": "#6CDB5A"
+  },
+  {
+   "id": "shoulder_owl",
+   "name": "Owl",
+   "category": "shoulders",
+   "description": "A round little owl that turns its head to look around and blinks its big eyes.",
+   "tintable": true,
+   "defaultColor": "#8A6A4A"
+  },
+  {
+   "id": "feet_sneakers",
+   "name": "Sneakers",
+   "category": "feet",
+   "description": "Chunky sneakers with white soles and bright laces. The colour sets the panels.",
+   "tintable": true,
+   "defaultColor": "#2E7BE8"
+  },
+  {
+   "id": "feet_rocket",
+   "name": "Rocket Boots",
+   "category": "feet",
+   "description": "Metal boots with jet nozzles in the heels. The flames flicker as you move.",
+   "tintable": true,
+   "defaultColor": "#9AA4B5"
+  },
+  {
+   "id": "feet_skates",
+   "name": "Roller Skates",
+   "category": "feet",
+   "description": "Retro roller skates with a toe stop. The wheels spin when you skate.",
+   "tintable": true,
+   "defaultColor": "#FF6FA8"
+  },
+  {
+   "id": "feet_cowboy",
+   "name": "Cowboy Boots",
+   "category": "feet",
+   "description": "Stitched leather cowboy boots with silver spurs that spin as you walk.",
+   "tintable": true,
+   "defaultColor": "#8A5A34"
+  },
+  {
+   "id": "feet_bunny",
+   "name": "Bunny Slippers",
+   "category": "feet",
+   "description": "Fluffy bunny slippers with floppy ears and little noses.",
+   "tintable": true,
+   "defaultColor": "#F4F1EE"
   }
  ]
 }

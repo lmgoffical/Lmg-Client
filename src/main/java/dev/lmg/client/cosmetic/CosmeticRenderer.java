@@ -33,17 +33,14 @@ public final class CosmeticRenderer {
 		boolean crouch = state.isCrouching;
 
 		pose.pushPose();
-		switch (cosmetic.anchor) {
-			case "head" -> model.head.translateAndRotate(pose);
-			case "body" -> model.body.translateAndRotate(pose);
-			default -> {}
-		}
-		pose.scale(PX, PX, PX);
-		if (nudgeY != 0 || nudgeZ != 0) pose.translate(0, nudgeY, nudgeZ);
 
 		Matrix4f[] mats = new Matrix4f[cosmetic.parts.size()];
 		for (int i = 0; i < mats.length; i++) {
 			CosmeticModel.Part part = cosmetic.parts.get(i);
+			if (part.anchorUsed == null) {
+				part.anchorUsed = part.parent >= 0 && part.parent < i ? cosmetic.parts.get(part.parent).anchorUsed
+						: part.anchor != null ? part.anchor : cosmetic.anchor;
+			}
 			Matrix4f m = part.parent >= 0 && part.parent < i ? new Matrix4f(mats[part.parent]) : new Matrix4f();
 			float px = part.pivot[0], py = part.pivot[1], pz = part.pivot[2];
 			float rx = part.rot[0], ry = part.rot[1], rz = part.rot[2];
@@ -84,6 +81,9 @@ public final class CosmeticRenderer {
 			};
 			int partLight = emissive ? FULL_BRIGHT : light;
 			pose.pushPose();
+			anchor(pose, model, part.anchorUsed);
+			pose.scale(PX, PX, PX);
+			if (nudgeY != 0 || nudgeZ != 0) pose.translate(0, nudgeY, nudgeZ);
 			pose.mulPose(m);
 			nodes.submitCustomGeometry(pose, type, (p, vc) -> {
 				for (int q = 0; q < part.verts.length; q++) {
@@ -95,6 +95,19 @@ public final class CosmeticRenderer {
 			pose.popPose();
 		}
 		pose.popPose();
+	}
+
+	/** Moves the pose onto a body part of the player model (limbs swing as you walk). */
+	private static void anchor(PoseStack pose, PlayerModel model, String anchor) {
+		switch (anchor == null ? "" : anchor) {
+			case "head" -> model.head.translateAndRotate(pose);
+			case "body" -> model.body.translateAndRotate(pose);
+			case "rightArm" -> model.rightArm.translateAndRotate(pose);
+			case "leftArm" -> model.leftArm.translateAndRotate(pose);
+			case "rightLeg" -> model.rightLeg.translateAndRotate(pose);
+			case "leftLeg" -> model.leftLeg.translateAndRotate(pose);
+			default -> {}
+		}
 	}
 
 	static float animValue(CosmeticModel.Anim a, float t, float m) {
