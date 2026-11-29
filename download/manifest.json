@@ -1,9 +1,9 @@
 {
-  "version": "0.41.1",
+  "version": "0.41.2",
   "minecraft": "26.3",
   "lmgClient": {
-    "file": "lmg-client-0.41.1.jar",
-    "sha1": "6ed5a2836af5dca33aa87f968c7c272c996e0df8"
+    "file": "lmg-client-0.41.2.jar",
+    "sha1": "1e7fe3503a05a901f316c605cad0adbd7118cae0"
   },
   "mods": [
     {
@@ -44,6 +44,10 @@
   ],
   "changelog": [
     {
+      "version": "0.41.2",
+      "text": "Polish on the speed-ups. Your own cosmetics always show in full detail, including the menu preview while using freecam. Snow at the edges of your screen no longer goes missing when sprinting, with speed, or in photo mode with a wide view. Settling snow patches keep their texture unstretched. Players wearing the same cosmetic in different colours cost less to draw."
+    },
+    {
       "version": "0.41.1",
       "text": "Smoother again. The remade cosmetics were drawing many of their pieces twice; now each piece is drawn once and looks exactly the same, so cosmetics take almost half the time they did. Players far away skip the tiny details you couldn't see anyway (zoom or photo mode still shows everything). Settling snow skips what's off the sides of your screen too, not just what's behind you. With every cosmetic and effect on, Lmg now takes about a third less of the game's time than in 0.41."
     },
@@ -62,10 +66,6 @@
     {
       "version": "0.38.1",
       "text": "Smoother. With everything switched on, Lmg now uses about a third less of the game's time: cosmetics work out their lighting once instead of every frame, settling snow skips what's behind you, animated capes only update when someone can see them, the fairy wings are half as heavy with the same look, and the minimap stops re-mapping land it mapped a moment ago."
-    },
-    {
-      "version": "0.38",
-      "text": "Play with friends (Essential). The app now installs Essential too, so you can host your single-player world and invite friends, or join theirs, without a server. The title screen has a Play with friends button that opens Essential's friends list, and the pause menu has Essential's invite button. Essential asks you to accept its own terms the first time. Don't want it? Switch it off in the app's Mods tab and it stays off, even when it updates. App 1.3.2."
     }
   ],
   "editions": [
