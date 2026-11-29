@@ -1,9 +1,9 @@
 {
-  "version": "0.41.2",
+  "version": "0.41.3",
   "minecraft": "26.3",
   "lmgClient": {
-    "file": "lmg-client-0.41.2.jar",
-    "sha1": "1e7fe3503a05a901f316c605cad0adbd7118cae0"
+    "file": "lmg-client-0.41.3.jar",
+    "sha1": "81fbe77d1119f19a390de8424e7a073844392465"
   },
   "mods": [
     {
@@ -44,8 +44,12 @@
   ],
   "changelog": [
     {
+      "version": "0.41.3",
+      "text": "Main menu crash fixed. Opening Minecraft Settings from the main menu, before you'd joined a world, crashed the game (more likely right after starting, often in fullscreen). Minecraft doesn't set up its items until you first play, and the settings cards drew item icons. The same could happen on the Client tiles and the Pets screen. Until you've joined a world, those spots now show a small letter badge instead, and the real icons come back once you play."
+    },
+    {
       "version": "0.41.2",
-      "text": "Polish on the speed-ups. Your own cosmetics always show in full detail, including the menu preview while using freecam. Snow at the edges of your screen no longer goes missing when sprinting, with speed, or in photo mode with a wide view. Settling snow patches keep their texture unstretched. Players wearing the same cosmetic in different colours cost less to draw."
+      "text": "Polish on the speed-ups. Your own cosmetics always show in full detail, including the menu preview while using freecam. Snow at the edges of your screen no longer goes missing with a speed boost or in photo mode with a wide view. Settling snow patches keep their texture unstretched. Players wearing the same cosmetic in different colours cost less to draw."
     },
     {
       "version": "0.41.1",
@@ -62,10 +66,6 @@
     {
       "version": "0.39",
       "text": "Every cosmetic, remade. All 47 3D cosmetics are rebuilt from scratch with more detail and better movement: proper crowns and cowboy hats, feathered angel wings, bat-wing demons and dragons, fluffy tails, blinking frog eyes and a lot more. Plus 12 new ones: Viking Helmet, Astronaut Helmet, Pirate Tricorn, Phoenix Wings, Mech Wings, Orbiting Blades, Rune Circle, Kitsune Tails, Scorpion Tail, Antlers, Axolotl Gills and a Holo HUD. And five new moving capes: Thunderstorm, Code Rain, Hyperspace, Koi Pond and Phoenix."
-    },
-    {
-      "version": "0.38.1",
-      "text": "Smoother. With everything switched on, Lmg now uses about a third less of the game's time: cosmetics work out their lighting once instead of every frame, settling snow skips what's behind you, animated capes only update when someone can see them, the fairy wings are half as heavy with the same look, and the minimap stops re-mapping land it mapped a moment ago."
     }
   ],
   "editions": [

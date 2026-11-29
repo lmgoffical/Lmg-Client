@@ -127,7 +127,7 @@ public class MinecraftSettingsScreen extends Screen implements dev.lmg.client.re
 			boolean over = mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3];
 			Draw.roundRect(g, r[0], r[1], r[2], r[3], 5, over ? Draw.withAlpha(p.accent(), a) : Draw.fade(p.border(), a));
 			Draw.roundRect(g, r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, 4, Draw.fade(over ? p.cardHover() : p.card(), a));
-			g.item(new ItemStack(cards[i].icon()), r[0] + 7, r[1] + 9);
+			Draw.itemIcon(g, font, cards[i].icon(), r[0] + 7, r[1] + 9, cards[i].title(), Draw.withAlpha(p.accent(), 0.35f * a), Draw.withAlpha(p.text(), a));
 			g.text(font, cards[i].title(), r[0] + 30, r[1] + 7, Draw.withAlpha(p.text(), a), false);
 			String hint = cards[i].hint();
 			if (font.width(hint) > cardW - 36) hint = font.plainSubstrByWidth(hint, cardW - 42) + "..";

@@ -69,6 +69,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			ctx.getInput().resizeWindow(1280, 720);
 			ctx.waitTicks(5);
 		}
+		if (want("titleopts")) titleOptions(ctx);
 		if (want("cosclick")) {
 			ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false)));
 			ctx.waitTicks(20);
@@ -1462,6 +1463,155 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(mc.gui.screen())));
 		ctx.waitTicks(40);
 		clickHatsTab(ctx, "world");
+	}
+
+	/**
+	 * From the title screen (no world): click "Minecraft Settings", then every button on Minecraft's settings
+	 * screen in turn, the way a player would. A crash anywhere here fails the run.
+	 */
+	private void titleOptions(ClientGameTestContext ctx) {
+		// straight after start-up, in fullscreen (as reported), then at common monitor sizes
+		ctx.runOnClient(mc -> {
+			mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false));
+			mc.options.fullscreen().set(true);
+			mc.getWindow().setFullscreen(true);
+		});
+		ctx.waitTicks(5);
+		System.out.println("LMGOPT fullscreen=" + ctx.computeOnClient(mc -> mc.options.fullscreen().get() + "/exclusive " + mc.getWindow().isExclusiveFullscreen()) + " size="
+				+ ctx.computeOnClient(mc -> mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + " gui " + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight()));
+		clickLabel(ctx, "Minecraft Settings");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("titleopts-fullscreen");
+		ctx.runOnClient(mc -> {
+			mc.getWindow().setFullscreen(false);
+			mc.options.fullscreen().set(false);
+		});
+		ctx.waitTicks(5);
+		for (int[] sz : new int[][]{{1366, 768}, {1600, 900}, {1920, 1080}, {2560, 1440}, {3840, 2160}, {1280, 720}}) {
+			ctx.getInput().resizeWindow(sz[0], sz[1]);
+			ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false)));
+			ctx.waitTicks(3);
+			clickLabel(ctx, "Minecraft Settings");
+			ctx.waitTicks(20);
+			System.out.println("LMGOPT " + sz[0] + "x" + sz[1] + " -> " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName())));
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false)));
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("titleopts-title");
+		clickLabel(ctx, "Minecraft Settings");
+		ctx.waitTicks(30);
+		System.out.println("LMGOPT title -> " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName())));
+		ctx.takeScreenshot("titleopts-options");
+		java.util.List<String> labels = ctx.computeOnClient(mc -> {
+			java.util.List<String> out = new java.util.ArrayList<>();
+			for (var c : mc.gui.screen().children()) {
+				if (c instanceof net.minecraft.client.gui.components.AbstractWidget b && b.active && b.visible
+						&& !(c instanceof net.minecraft.client.gui.components.AbstractSliderButton)) {
+					String t = b.getMessage().getString();
+					if (!t.isBlank() && !t.equals(net.minecraft.network.chat.CommonComponents.GUI_DONE.getString())) out.add(t);
+				}
+			}
+			return out;
+		});
+		System.out.println("LMGOPT buttons: " + labels);
+		int n = 0;
+		for (String label : labels) {
+			ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.OptionsScreen(
+					new dev.lmg.client.screen.LmgTitleScreen(false), mc.options)));
+			ctx.waitTicks(10);
+			clickLabel(ctx, label);
+			ctx.waitTicks(30);
+			System.out.println("LMGOPT '" + label + "' -> " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName())));
+			ctx.takeScreenshot("titleopts-" + (n++));
+		}
+		// each card on Lmg's Minecraft settings screen (Video, Music & sounds, Controls...)
+		int cards = ctx.computeOnClient(mc -> {
+			try {
+				var f = dev.lmg.client.screen.MinecraftSettingsScreen.class.getDeclaredField("cards");
+				f.setAccessible(true);
+				var hub = new dev.lmg.client.screen.MinecraftSettingsScreen(new dev.lmg.client.screen.LmgTitleScreen(false));
+				mc.gui.setScreen(hub);
+				return java.lang.reflect.Array.getLength(f.get(hub));
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		});
+		for (int ci = 0; ci < cards; ci++) {
+			final int k = ci;
+			String name = ctx.computeOnClient(mc -> {
+				try {
+					var hub = new dev.lmg.client.screen.MinecraftSettingsScreen(new dev.lmg.client.screen.LmgTitleScreen(false));
+					mc.gui.setScreen(hub);
+					var f = dev.lmg.client.screen.MinecraftSettingsScreen.class.getDeclaredField("cards");
+					f.setAccessible(true);
+					Object card = java.lang.reflect.Array.get(f.get(hub), k);
+					var open = card.getClass().getDeclaredMethod("open");
+					open.setAccessible(true);
+					@SuppressWarnings("unchecked") var sup = (java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>) open.invoke(card);
+					var title = card.getClass().getDeclaredMethod("title");
+					title.setAccessible(true);
+					mc.gui.setScreen(sup.get());
+					return (String) title.invoke(card);
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
+			});
+			ctx.waitTicks(25);
+			System.out.println("LMGOPT card '" + name + "' -> " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName())));
+			ctx.takeScreenshot("titleopts-card-" + k);
+		}
+		// every other Lmg screen you can reach from the main menu before playing (items aren't set up yet)
+		for (String label : new String[]{"Client", "Cosmetics", "Mods"}) {
+			ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false)));
+			ctx.waitTicks(10);
+			clickLabel(ctx, label);
+			ctx.waitTicks(30);
+			System.out.println("LMGOPT title '" + label + "' -> " + ctx.computeOnClient(mc -> String.valueOf(mc.gui.screen() == null ? null : mc.gui.screen().getClass().getName())));
+			ctx.takeScreenshot("titleopts-title-" + label.toLowerCase());
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgHomeScreen(new dev.lmg.client.screen.LmgTitleScreen(false))));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("titleopts-home");
+		int groups = ctx.computeOnClient(mc -> LmgSettingsScreen.groupCount());
+		for (int gi = 0; gi < groups; gi++) {
+			final int g = gi;
+			ctx.runOnClient(mc -> mc.gui.setScreen(LmgSettingsScreen.at(new dev.lmg.client.screen.LmgTitleScreen(false), g, -1)));
+			ctx.waitTicks(15);
+		}
+		ctx.takeScreenshot("titleopts-group-last");
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.PetsScreen(new dev.lmg.client.screen.LmgTitleScreen(false))));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("titleopts-pets");
+		clickLabel(ctx, "+ Add a pet");   // the pet list and the kind picker both draw item icons
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("titleopts-pets-added");
+		ctx.runOnClient(mc -> LmgConfig.get().pets.clear());
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.HudEditorScreen(new dev.lmg.client.screen.LmgTitleScreen(false))));
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("titleopts-hud");
+		System.out.println("LMGOPT all title screens done");
+		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.LmgTitleScreen(false)));
+		ctx.waitTicks(10);
+	}
+
+	/** Clicks the middle of the widget on the current screen whose text is exactly this. */
+	private void clickLabel(ClientGameTestContext ctx, String label) {
+		int[] pos = ctx.computeOnClient(mc -> {
+			double sc = mc.getWindow().getGuiScale();
+			for (var c : mc.gui.screen().children()) {
+				if (c instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getMessage().getString().equals(label)) {
+					return new int[]{(int) ((w.getX() + w.getWidth() / 2.0) * sc), (int) ((w.getY() + w.getHeight() / 2.0) * sc)};
+				}
+			}
+			return null;
+		});
+		if (pos == null) {
+			System.out.println("LMGOPT no button called '" + label + "'");
+			return;
+		}
+		ctx.getInput().setCursorPos(pos[0], pos[1]);
+		ctx.waitTicks(2);
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 	}
 
 	private void clickHatsTab(ClientGameTestContext ctx, String where) {

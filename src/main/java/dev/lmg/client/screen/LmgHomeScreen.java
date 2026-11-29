@@ -124,7 +124,7 @@ public class LmgHomeScreen extends Screen implements dev.lmg.client.render.World
 			boolean over = mouseX >= r[0] && mouseX < r[2] && mouseY >= r[1] && mouseY < r[3];
 			Draw.roundRect(g, r[0], r[1], r[2], r[3], 5, over ? Draw.withAlpha(p.accent(), a) : Draw.fade(p.border(), a));
 			Draw.roundRect(g, r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, 4, Draw.fade(over ? p.cardHover() : p.card(), a));
-			g.item(new ItemStack(tiles[i].icon()), r[0] + 7, r[1] + 9);
+			Draw.itemIcon(g, font, tiles[i].icon(), r[0] + 7, r[1] + 9, tiles[i].title(), Draw.withAlpha(p.accent(), 0.35f * a), Draw.withAlpha(p.text(), a));
 			String title = tiles[i].title();
 			if (font.width(title) > tileW - 36) title = font.plainSubstrByWidth(title, tileW - 42) + "..";
 			g.text(font, title, r[0] + 30, r[1] + 7, Draw.withAlpha(p.text(), a), false);

@@ -45,6 +45,28 @@ public final class Draw {
 		pose.popMatrix();
 	}
 
+	/** True once Minecraft has set items up. That only happens when you first load a world or join a server. */
+	public static boolean itemsReady(net.minecraft.world.item.Item item) {
+		return item.builtInRegistryHolder().areComponentsBound();
+	}
+
+	/**
+	 * A 16x16 item icon. Before items are set up (the main menu, before your first world or server since start-up),
+	 * making an ItemStack crashes the game, so a small rounded badge with {@code letter} is drawn there instead.
+	 */
+	public static void itemIcon(GuiGraphicsExtractor g, Font font, net.minecraft.world.item.Item item, int x, int y,
+								String letter, int badgeArgb, int textArgb) {
+		if (itemsReady(item)) {
+			g.item(new net.minecraft.world.item.ItemStack(item), x, y);
+			return;
+		}
+		roundRect(g, x + 1, y + 1, x + 15, y + 15, 4, badgeArgb);
+		if (letter != null && !letter.isEmpty()) {
+			String l = letter.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+			g.text(font, l, x + 8 - font.width(l) / 2, y + 4, textArgb, false);
+		}
+	}
+
 	/** Filled rectangle with rounded corners. Rows never overlap, so translucent colors stay even. */
 	public static void roundRect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int radius, int argb) {
 		if (alpha(argb) == 0 || x2 <= x1 || y2 <= y1) return;

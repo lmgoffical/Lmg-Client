@@ -221,7 +221,7 @@ public class PetsScreen extends Screen implements dev.lmg.client.render.WorldFil
 			boolean over = mouseX >= cx && mouseX < cx + cw && mouseY >= cy && mouseY < cy + ch;
 			Draw.roundRect(g, cx, cy, cx + cw, cy + ch, 5, sel ? Draw.withAlpha(p.accent(), a) : Draw.fade(p.border(), a));
 			Draw.roundRect(g, cx + 1, cy + 1, cx + cw - 1, cy + ch - 1, 4, Draw.fade(over ? p.cardHover() : p.card(), a));
-			g.item(new ItemStack(pet.type().icon), cx + 6, cy + 10);
+			Draw.itemIcon(g, font, pet.type().icon, cx + 6, cy + 10, pet.type().label, Draw.withAlpha(p.accent(), 0.35f * a), Draw.withAlpha(p.text(), a));
 			String title = pet.name.isBlank() ? pet.type().label : pet.name;
 			if (font.width(title) > cw - 34) title = font.plainSubstrByWidth(title, cw - 40) + "..";
 			g.text(font, title, cx + 28, cy + 7, Draw.withAlpha(pet.enabled ? p.text() : p.dim(), a), false);
@@ -256,7 +256,7 @@ public class PetsScreen extends Screen implements dev.lmg.client.render.WorldFil
 				if (over) hovered = types[i];
 				if (sel || over) Draw.roundRect(g, ix - 1, iy - 1, ix + ICON - 1, iy + ICON - 1, 3,
 						sel ? Draw.withAlpha(p.accent(), 0.35f * a) : Draw.fade(p.cardHover(), a));
-				g.item(new ItemStack(types[i].icon), ix + 1, iy + 1);
+				Draw.itemIcon(g, font, types[i].icon, ix + 1, iy + 1, types[i].label, Draw.withAlpha(p.accent(), 0.35f * a), Draw.withAlpha(p.text(), a));
 			}
 			String label = (hovered != null ? hovered : pet.type()).label;
 			g.text(font, label, midX + midW - font.width(label), y0 + HEADER + 8, Draw.withAlpha(p.accent(), a), false);
