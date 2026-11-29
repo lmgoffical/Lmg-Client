@@ -22,6 +22,12 @@ public final class CosmeticRenderer {
 
 	public static void render(PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state,
 							  PlayerModel model, CosmeticModel cosmetic, int tintRgb) {
+		render(pose, nodes, light, state, model, cosmetic, tintRgb, 0, 0);
+	}
+
+	/** Same, moved by (nudgeY, nudgeZ) model pixels in the anchor's space (+y = down, +z = behind). */
+	public static void render(PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state,
+							  PlayerModel model, CosmeticModel cosmetic, int tintRgb, float nudgeY, float nudgeZ) {
 		float t = state.ageInTicks;
 		float moving = Math.min(1f, state.walkAnimationSpeed * 1.5f);
 		boolean crouch = state.isCrouching;
@@ -33,6 +39,7 @@ public final class CosmeticRenderer {
 			default -> {}
 		}
 		pose.scale(PX, PX, PX);
+		if (nudgeY != 0 || nudgeZ != 0) pose.translate(0, nudgeY, nudgeZ);
 
 		Matrix4f[] mats = new Matrix4f[cosmetic.parts.size()];
 		for (int i = 0; i < mats.length; i++) {

@@ -53,6 +53,16 @@ export class Part {
   plane(x0, y0, x1, y1, u0 = 0, v0 = 0, u1 = 1, v1 = 1, color = 0xffffffff, tint = 1) {
     return this.quad([x0, y0, 0, u0, v0], [x1, y0, 0, u1, v0], [x1, y1, 0, u1, v1], [x0, y1, 0, u0, v1], color, color, tint);
   }
+  // adds a back-facing copy of every quad so far, so the part shows from both sides
+  doubleSided() {
+    const n = this.quads.length;
+    for (let i = 0; i < n; i++) {
+      const q = this.quads[i];
+      const v = (k) => q.slice(k * 5, k * 5 + 5);
+      this.quads.push([...v(3), ...v(2), ...v(1), ...v(0), q[21], q[20], q[22]]);
+    }
+    return this;
+  }
   toJSON() {
     const o = { name: this.name, parent: this.parent, pivot: this.pivot, rot: this.rot, scale: this.scale,
       render: this.render, texture: this.texture, anim: this.anim, quads: this.quads.map(q => q.map(n => Number.isInteger(n) ? n : Math.round(n * 1000) / 1000)) };

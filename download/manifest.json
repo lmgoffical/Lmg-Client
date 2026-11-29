@@ -1,9 +1,9 @@
 {
-  "version": "0.38.1",
+  "version": "0.39.0",
   "minecraft": "26.3",
   "lmgClient": {
-    "file": "lmg-client-0.38.1.jar",
-    "sha1": "7b33276e0d0514eaadcb2ba080eaf178e2953b5c"
+    "file": "lmg-client-0.39.0.jar",
+    "sha1": "8763d26c0cb10c1f5f131ddd55ac6dc462eddadd"
   },
   "mods": [
     {
@@ -44,6 +44,10 @@
   ],
   "changelog": [
     {
+      "version": "0.39",
+      "text": "Your feedback, fixed. Butterfly wings now show from the front, and the Energy Shield and Star Orbit no longer vanish from some angles (the stars are bigger too). Tails start just outside your cape instead of hiding under it. New Glasses height and Glasses distance sliders (You > Outfit) line glasses up with your skin's eyes, and other Lmg players see it too. Motion blur pauses while you zoom and no longer leaves ghostly smears on fast changes. Cosmetics are easier to find: press K, use the new Cosmetics button in the pause menu, or the highlighted button on the Right Shift home. The empty Pets screen no longer overlaps itself."
+    },
+    {
       "version": "0.38.1",
       "text": "Smoother. With everything switched on, Lmg now uses about a third less of the game's time: cosmetics work out their lighting once instead of every frame, settling snow skips what's behind you, animated capes only update when someone can see them, the fairy wings are half as heavy with the same look, and the minimap stops re-mapping land it mapped a moment ago."
     },
@@ -62,10 +66,6 @@
     {
       "version": "0.36.2",
       "text": "Skeet menu drags properly. Moving the menu by its top bar in the Skeet style now takes the grey group boxes along with everything else (they used to stay behind). The \"Accent on Skeet/Neverlose\" switch is now called \"Use my accent\" so it fits in its box."
-    },
-    {
-      "version": "0.36.1",
-      "text": "Capes that move. Every Lmg cape is animated now: the aurora ripples, the galaxy turns, flames flicker and embers rise, petals fall, waves roll, fireflies blink, the synthwave grid scrolls, clouds drift and the racing flag moves. Other Lmg players see yours move too. Don't want it? You > Outfit > Animated capes. The 1.8.9 edition (1.0.1) gets moving capes as well."
     }
   ],
   "editions": [

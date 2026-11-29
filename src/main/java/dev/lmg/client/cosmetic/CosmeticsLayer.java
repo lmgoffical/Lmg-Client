@@ -35,10 +35,13 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	public void submit(PoseStack pose, SubmitNodeCollector nodes, int light, AvatarRenderState state, float yRot, float xRot) {
 		if (state.isInvisible) return;
 		Map<String, String> equipped, colors;
+		float glassesY, glassesZ;
 		if (isYou(state)) {
 			if (LmgConfig.get().hideCosmetics) return;
 			equipped = LmgConfig.get().equipped;
 			colors = LmgConfig.get().cosmeticColors;
+			glassesY = LmgConfig.get().glassesY;
+			glassesZ = LmgConfig.get().glassesZ;
 		} else {
 			// another Lmg player who shared their cosmetics (only drawn within the set distance)
 			int range = LmgConfig.OTHERS_RANGES[LmgConfig.get().othersRange];
@@ -47,6 +50,8 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if (shared == null) return;
 			equipped = shared.equipped();
 			colors = shared.colors();
+			glassesY = shared.glassesY();
+			glassesZ = shared.glassesZ();
 		}
 		boolean elytra = state.chestEquipment.is(Items.ELYTRA) || state.isFallFlying;
 		for (Map.Entry<String, String> e : equipped.entrySet()) {
@@ -54,8 +59,16 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			CosmeticModel model = CosmeticRegistry.get(e.getValue());
 			if (model == null || model.parts.isEmpty()) continue;
 			if (elytra && model.hideWithElytra) continue;
+			// glasses: moved to fit the wearer's eyes; tails: start just outside the cape when one is showing
+			float nudgeY = 0, nudgeZ = 0;
+			if ("glasses".equals(e.getKey())) {
+				nudgeY = glassesY;
+				nudgeZ = -glassesZ;
+			} else if ("tails".equals(e.getKey()) && state.showCape && state.skin != null && state.skin.cape() != null) {
+				nudgeZ = 1.4f;
+			}
 			CosmeticRenderer.render(pose, nodes, light, state, getParentModel(), model,
-					CosmeticRegistry.colorFor(model, colors.get(model.id), state.ageInTicks));
+					CosmeticRegistry.colorFor(model, colors.get(model.id), state.ageInTicks), nudgeY, nudgeZ);
 		}
 	}
 

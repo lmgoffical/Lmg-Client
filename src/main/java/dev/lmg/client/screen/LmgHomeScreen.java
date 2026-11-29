@@ -72,7 +72,7 @@ public class LmgHomeScreen extends Screen implements dev.lmg.client.render.World
 		// the things people open the most, as four wide buttons (like the sliders on the Minecraft settings screen)
 		int colW = (W - 30) / 2, by = y0 + HEADER + 24;
 		int online = dev.lmg.client.social.Social.enabled() ? dev.lmg.client.social.Social.onlineCount() : 0;
-		addRenderableWidget(new PillButton(x0 + 10, by, colW, 18, Component.literal("Cosmetics"), false, openedAt,
+		addRenderableWidget(new PillButton(x0 + 10, by, colW, 18, Component.literal("Cosmetics"), true, openedAt,
 				() -> minecraft.gui.setScreen(new CosmeticsScreen(this))));
 		addRenderableWidget(new PillButton(x0 + 20 + colW, by, colW, 18, Component.literal("Pets"), false, openedAt,
 				() -> minecraft.gui.setScreen(new PetsScreen(this))));

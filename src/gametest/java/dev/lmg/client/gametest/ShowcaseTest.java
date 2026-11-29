@@ -139,6 +139,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (want("home")) homeTest(ctx, world);
 			if (want("anicape")) animatedCapes(ctx, world);
 			if (want("perf")) perf(ctx, world);
+			if (want("cosall")) cosAll(ctx, world);
 			if (want("skeetdrag")) skeetDrag(ctx);
 		}
 		ctx.runOnClient(mc -> LmgConfig.get().welcomeSeen = true);
@@ -1167,6 +1168,74 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.setScreen(() -> null);
 	}
 
+	/** Every wing, tail and aura with armour and a cape on: front, back and crouching. Plus the empty Pets screen. */
+	private void cosAll(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		scene(world);
+		world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
+		String armour = System.getenv().getOrDefault("LMG_ARMOUR", "1");
+		if (armour.equals("1")) {
+			world.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate");
+			world.getServer().runCommand("item replace entity @a armor.legs with diamond_leggings");
+		}
+		ctx.runOnClient(mc -> {
+			LmgConfig.get().pets.clear();
+			LmgConfig.get().animatedCapes = false;
+		});
+		ctx.setScreen(() -> new dev.lmg.client.screen.PetsScreen(null));
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("cosall-pets-empty");
+		ctx.setScreen(() -> null);
+		String only = System.getenv().getOrDefault("LMG_COS", "");
+		for (String cat : new String[]{"wings", "tails", "auras", "glasses"}) {
+			java.util.List<String> ids = ctx.computeOnClient(mc -> {
+				java.util.List<String> out = new java.util.ArrayList<>();
+				for (var m : dev.lmg.client.cosmetic.CosmeticRegistry.inCategory(cat)) out.add(m.id);
+				return out;
+			});
+			for (String id : ids) {
+				if (!only.isEmpty() && !("," + only + ",").contains("," + id + ",")) continue;
+				ctx.runOnClient(mc -> {
+					var c = LmgConfig.get();
+					c.equipped.clear();
+					c.equipped.put("capes", "cape_lmg");
+					c.equipped.put(cat, id);
+					mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+				});
+				ctx.waitTicks(15);
+				ctx.takeScreenshot("cosall-" + id + "-front");
+				ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+				ctx.waitTicks(10);
+				ctx.takeScreenshot("cosall-" + id + "-back");
+				if (!cat.equals("glasses")) {
+					ctx.runOnClient(mc -> mc.options.keyShift.setDown(true));
+					ctx.waitTicks(10);
+					ctx.takeScreenshot("cosall-" + id + "-crouch");
+					ctx.runOnClient(mc -> mc.options.keyShift.setDown(false));
+					ctx.waitTicks(5);
+				}
+			}
+		}
+		// pause menu with its Cosmetics button, and the glasses moved down with the new setting
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)));
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("cosall-pause");
+		ctx.setScreen(() -> null);
+		ctx.runOnClient(mc -> {
+			var c = LmgConfig.get();
+			c.equipped.clear();
+			c.equipped.put("glasses", "glasses_round");
+			c.glassesY = 1.5f;
+			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+		});
+		ctx.waitTicks(15);
+		ctx.takeScreenshot("cosall-glasses-lower");
+		ctx.runOnClient(mc -> {
+			LmgConfig.get().glassesY = 0f;
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+		});
+	}
+
 	/** Everything on at once, standing still in third person for a while, for profiling (LMG_PERF_OFF=1: Lmg extras off). */
 	private void perf(ClientGameTestContext ctx, TestSingleplayerContext world) {
 		scene(world);
@@ -1315,6 +1384,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		for (int speed : new int[]{3, 7}) {
 			ctx.runOnClient(mc -> {
 				LmgConfig.get().smoothZoom = true;
+				LmgConfig.get().motionBlur = 2;   // blur pauses while zooming
 				LmgConfig.get().zoomAmount = 8f;
 				LmgConfig.get().zoomSpeed = speed;
 				dev.lmg.client.feature.LmgKeys.ZOOM.setDown(true);
@@ -1324,7 +1394,10 @@ public class ShowcaseTest implements FabricClientGameTest {
 			ctx.waitTicks(40);
 			float end = ctx.computeOnClient(mc -> currentZoom());
 			System.out.println("LMGZOOM speed " + speed + ": after 0.25s " + f + "x, after 2.25s " + end + "x (target 8x)");
-			if (speed == 3) ctx.takeScreenshot("zoom-8x");
+			if (speed == 3) {
+				ctx.takeScreenshot("zoom-8x");
+				System.out.println("LMGZOOM blur while zoomed: " + ctx.computeOnClient(mc -> String.valueOf(dev.lmg.client.render.WorldFilter.blur())));
+			}
 			ctx.runOnClient(mc -> dev.lmg.client.feature.LmgKeys.ZOOM.setDown(false));
 			ctx.waitTicks(60);
 		}

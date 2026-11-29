@@ -48,6 +48,14 @@ public class LmgClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		LmgConfig.load();
 		dev.lmg.client.crash.CrashReports.scan();
+		// a Cosmetics button in the pause menu (bottom left), so the wardrobe is easy to find
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof net.minecraft.client.gui.screens.PauseScreen pause && pause.showsPauseMenu()) {
+				net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
+						net.minecraft.network.chat.Component.literal("Cosmetics"),
+						b -> mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(screen))).bounds(6, h - 26, 90, 20).build());
+			}
+		});
 		dev.lmg.client.cosmetic.CosmeticRegistry.loadBuiltIn();
 		// Blockbench models need the texture manager, so load them once the game is up.
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> dev.lmg.client.cosmetic.CustomModels.reload());
