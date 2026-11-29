@@ -1,9 +1,9 @@
 {
-  "version": "0.41.0",
+  "version": "0.41.1",
   "minecraft": "26.3",
   "lmgClient": {
-    "file": "lmg-client-0.41.0.jar",
-    "sha1": "b276259905d7c0d430e28def62f5c366157009d1"
+    "file": "lmg-client-0.41.1.jar",
+    "sha1": "6ed5a2836af5dca33aa87f968c7c272c996e0df8"
   },
   "mods": [
     {
@@ -44,7 +44,11 @@
   ],
   "changelog": [
     {
-      "version": "0.41.0",
+      "version": "0.41.1",
+      "text": "Smoother again. The remade cosmetics were drawing many of their pieces twice; now each piece is drawn once and looks exactly the same, so cosmetics take almost half the time they did. Players far away skip the tiny details you couldn't see anyway (zoom or photo mode still shows everything). Settling snow skips what's off the sides of your screen too, not just what's behind you. With every cosmetic and effect on, Lmg now takes about a third less of the game's time than in 0.41."
+    },
+    {
+      "version": "0.41",
       "text": "50 new cosmetics and five new kinds. New tabs: Face (mustache, wizard beard, bandana, clown nose, pipe), Neck (striped scarf, bowtie, gold chain, flower lei, bell collar), Back (adventure pack, jetpack, guitar, twin katanas, turtle shell), Shoulder pets (parrot, cat, baby dragon, slime, owl) and Feet (sneakers, rocket boots, roller skates whose wheels spin, cowboy boots, bunny slippers). Plus Propeller Cap, Santa, Wizard, Chef, Mushroom and Samurai hats, Laser Eyes, Masquerade Mask, Ninja Band, Unicorn Horn, Wolf and Mouse Ears, Peacock Fan, Mermaid Fin, Bee, Void and Leaf Wings, Snowfall, Music Notes, Bubbles and Storm auras, and four moving capes: Snowy Village, Equalizer, Lava Lamp and Fireworks. Glowing and see-through parts now show from every side."
     },
     {
@@ -62,14 +66,6 @@
     {
       "version": "0.38",
       "text": "Play with friends (Essential). The app now installs Essential too, so you can host your single-player world and invite friends, or join theirs, without a server. The title screen has a Play with friends button that opens Essential's friends list, and the pause menu has Essential's invite button. Essential asks you to accept its own terms the first time. Don't want it? Switch it off in the app's Mods tab and it stays off, even when it updates. App 1.3.2."
-    },
-    {
-      "version": "0.37.1",
-      "text": "Share codes stay yours. Config codes and uploaded configs no longer carry your personal settings (your UID, friend nicknames, friends and sharing switches, menu position, crash-report choice). Old codes still work."
-    },
-    {
-      "version": "0.37",
-      "text": "Crash reports. If the game crashes, the next time it starts it asks if you'd like to send the crash report so it gets fixed: Send, Always send, or Don't send. Your name, account ID, folder names and IP are taken out first. Change it any time in Menu > Help > Crash reports. The app (1.3.1) has a Just update button next to Play, for updating without starting the game."
     }
   ],
   "editions": [
