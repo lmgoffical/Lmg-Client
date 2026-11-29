@@ -96,10 +96,12 @@ public final class Winter {
 		List<int[]> out = new ArrayList<>();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int[][] tops = new int[RADIUS * 2 + 3][RADIUS * 2 + 3];
+		// biomes are stored per 4x4x4 cell, so look each cell up once instead of once per block
+		java.util.Map<Long, Boolean> snowy = new java.util.HashMap<>();
 		// first: the height of the snow surface in every column (in 1/16ths of a block), or MIN if none
 		for (int dx = -RADIUS - 1; dx <= RADIUS + 1; dx++) {
 			for (int dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) {
-				tops[dx + RADIUS + 1][dz + RADIUS + 1] = surface(level, pos, center.getX() + dx, center.getZ() + dz);
+				tops[dx + RADIUS + 1][dz + RADIUS + 1] = surface(level, pos, center.getX() + dx, center.getZ() + dz, snowy);
 			}
 		}
 		for (int dx = -RADIUS; dx <= RADIUS; dx++) {
@@ -138,11 +140,14 @@ public final class Winter {
 	}
 
 	/** Where snow would rest in this column, in 1/16ths of a block, or MIN_VALUE if it wouldn't. */
-	private static int surface(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z) {
+	private static int surface(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z, java.util.Map<Long, Boolean> snowy) {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
 		if (y < level.getMinY()) return Integer.MIN_VALUE;
 		pos.set(x, y, z);
-		if (!snowsAt(level, pos)) return Integer.MIN_VALUE;
+		long cell = BlockPos.asLong(x >> 2, y >> 2, z >> 2);
+		Boolean snows = snowy.get(cell);
+		if (snows == null) snowy.put(cell, snows = snowsAt(level, pos));
+		if (!snows) return Integer.MIN_VALUE;
 		BlockState state = level.getBlockState(pos);
 		if (!state.getFluidState().isEmpty()) return Integer.MIN_VALUE;          // not on water or lava
 		if (state.is(net.minecraft.world.level.block.Blocks.SNOW) || state.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK)
