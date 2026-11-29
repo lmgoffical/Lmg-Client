@@ -68,6 +68,12 @@ public class CosmeticsScreen extends Screen implements dev.lmg.client.render.Wor
 
 	// ---- layout ----------------------------------------------------------------------------------
 
+	/** Room per sidebar tab: 18px when they fit, squeezed (down to 12px) when there are lots of categories. */
+	private int tabStep() {
+		int room = H - HEADER - 16;
+		return Math.max(12, Math.min(18, room / (TABS.length + 1)));
+	}
+
 	@Override
 	protected void init() {
 		W = Math.min(440, width - 16);
@@ -275,22 +281,22 @@ public class CosmeticsScreen extends Screen implements dev.lmg.client.render.Wor
 
 		// sidebar: one tab per category, with how many items it has
 		hits.clear();
-		int sx = x0 + 6, sy = y0 + HEADER + 8;
+		int sx = x0 + 6, sy = y0 + HEADER + 8, step = tabStep(), th = step - 2;
 		g.fill(x0 + SIDEBAR + 2, y0 + HEADER + 6, x0 + SIDEBAR + 3, y0 + H - 8, Draw.fade(p.border, a));
 		for (String t : TABS) {
 			if (t.equals(SKINS)) {
-				sy += 6;
+				sy += step / 3;
 				g.text(font, "YOU", sx + 4, sy, Draw.withAlpha(p.dim, a), false);
-				sy += 12;
+				sy += step - step / 3;
 			}
 			boolean active = t.equals(tab);
-			hits.add(new Hit(true, t, sx, sy, x0 + SIDEBAR, sy + 16, sy));
-			boolean over = mouseX >= sx && mouseX < x0 + SIDEBAR && mouseY >= sy && mouseY < sy + 16;
+			hits.add(new Hit(true, t, sx, sy, x0 + SIDEBAR, sy + th, sy));
+			boolean over = mouseX >= sx && mouseX < x0 + SIDEBAR && mouseY >= sy && mouseY < sy + th;
 			float h = anim("tab:" + t, over ? 1 : 0, dt);
-			MenuSkin.tab(g, font, sx, sy, SIDEBAR - 8, 16, Component.literal(tabName(t)), active ? 1f : 0f, h);
+			MenuSkin.tab(g, font, sx, sy, SIDEBAR - 8, th, Component.literal(tabName(t)), active ? 1f : 0f, h);
 			String count = String.valueOf(t.equals(SKINS) ? CustomSkins.list().size() : CosmeticRegistry.inCategory(t).size());
-			g.text(font, count, x0 + SIDEBAR - 6 - font.width(count), sy + 5, Draw.withAlpha(active ? p.accent : p.dim, a), false);
-			sy += 18;
+			g.text(font, count, x0 + SIDEBAR - 6 - font.width(count), sy + (th - 6) / 2, Draw.withAlpha(active ? p.accent : p.dim, a), false);
+			sy += step;
 		}
 
 		// grid header
@@ -607,14 +613,14 @@ public class CosmeticsScreen extends Screen implements dev.lmg.client.render.Wor
 		}
 
 		// tabs (only used before the first frame is drawn)
-		int sx = x0 + 6, sy = y0 + HEADER + 8;
+		int sx = x0 + 6, sy = y0 + HEADER + 8, step = tabStep();
 		for (String t : TABS) {
-			if (t.equals(SKINS)) sy += 18;
-			if (mx >= sx && mx < x0 + SIDEBAR && my >= sy && my < sy + 16) {
+			if (t.equals(SKINS)) sy += step;
+			if (mx >= sx && mx < x0 + SIDEBAR && my >= sy && my < sy + step - 2) {
 				openTab(t);
 				return true;
 			}
-			sy += 18;
+			sy += step;
 		}
 
 		// cards

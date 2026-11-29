@@ -36,6 +36,8 @@ public final class CosmeticModel {
 		public float[] crouchRot;
 		public String render = "cutout";    // cutout | translucent | emissive
 		public String texture;              // file in textures/cosmetic/, or null for plain white
+		public String anchor;               // optional, top-level parts only: head | body | root | rightArm | leftArm | rightLeg | leftLeg
+		transient String anchorUsed;        // what this part follows: its own anchor, its parent's, or the model's
 		public List<Anim> anim = new ArrayList<>();
 		public double[][] quads = new double[0][];
 

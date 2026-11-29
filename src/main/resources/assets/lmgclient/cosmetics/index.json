@@ -74,6 +74,38 @@
    "defaultColor": "#B36BFF"
   },
   {
+   "id": "aura_snow",
+   "name": "Snowfall",
+   "category": "auras",
+   "description": "Big glittering snowflakes drift and spin around you.",
+   "tintable": true,
+   "defaultColor": "#BFE6FF"
+  },
+  {
+   "id": "aura_notes",
+   "name": "Music Notes",
+   "category": "auras",
+   "description": "Glowing music notes bounce around you to a beat only you can hear.",
+   "tintable": true,
+   "defaultColor": "#FF7AE0"
+  },
+  {
+   "id": "aura_bubbles",
+   "name": "Bubbles",
+   "category": "auras",
+   "description": "See-through soap bubbles float up and around you, catching the light.",
+   "tintable": true,
+   "defaultColor": "#9FE8FF"
+  },
+  {
+   "id": "aura_lightning",
+   "name": "Storm Aura",
+   "category": "auras",
+   "description": "Crackling lightning bolts whip around you, flickering as they go.",
+   "tintable": true,
+   "defaultColor": "#7FD4FF"
+  },
+  {
    "id": "cape_lmg",
    "name": "Lmg Cape",
    "category": "capes",
@@ -202,6 +234,38 @@
    "defaultColor": "#FFFFFF"
   },
   {
+   "id": "cape_village",
+   "name": "Snowy Village",
+   "category": "capes",
+   "description": "Snow falling on a little village at night, with flickering windows and chimney smoke.",
+   "tintable": false,
+   "defaultColor": "#FFFFFF"
+  },
+  {
+   "id": "cape_equalizer",
+   "name": "Equalizer",
+   "category": "capes",
+   "description": "Neon music bars bouncing to the beat.",
+   "tintable": false,
+   "defaultColor": "#FFFFFF"
+  },
+  {
+   "id": "cape_lavalamp",
+   "name": "Lava Lamp",
+   "category": "capes",
+   "description": "Warm blobs rising, stretching and melting together.",
+   "tintable": false,
+   "defaultColor": "#FFFFFF"
+  },
+  {
+   "id": "cape_fireworks",
+   "name": "Fireworks",
+   "category": "capes",
+   "description": "Fireworks bursting over a city skyline.",
+   "tintable": false,
+   "defaultColor": "#FFFFFF"
+  },
+  {
    "id": "ears_cat",
    "name": "Cat Ears",
    "category": "ears",
@@ -272,6 +336,30 @@
    "description": "Three frilly axolotl gills on each side of your head. They wave gently.",
    "tintable": true,
    "defaultColor": "#FF8FC2"
+  },
+  {
+   "id": "ears_unicorn",
+   "name": "Unicorn Horn",
+   "category": "ears",
+   "description": "A spiralled glowing unicorn horn with sparkles swirling round it.",
+   "tintable": true,
+   "defaultColor": "#F6C6FF"
+  },
+  {
+   "id": "ears_wolf",
+   "name": "Wolf Ears",
+   "category": "ears",
+   "description": "Tall pointed wolf ears with fluffy grey tufts. They perk up and flick.",
+   "tintable": true,
+   "defaultColor": "#8A8F99"
+  },
+  {
+   "id": "ears_mouse",
+   "name": "Mouse Ears",
+   "category": "ears",
+   "description": "Big round mouse ears with pink insides. Squeak.",
+   "tintable": true,
+   "defaultColor": "#4A4A52"
   },
   {
    "id": "glasses_aviator",
@@ -352,6 +440,30 @@
    "description": "A side-mounted emitter that projects a holographic display over your right eye.",
    "tintable": true,
    "defaultColor": "#3BFFB0"
+  },
+  {
+   "id": "glasses_lasers",
+   "name": "Laser Eyes",
+   "category": "glasses",
+   "description": "Glowing eyes that fire pulsing laser beams straight ahead.",
+   "tintable": true,
+   "defaultColor": "#FF2B2B"
+  },
+  {
+   "id": "glasses_masquerade",
+   "name": "Masquerade Mask",
+   "category": "glasses",
+   "description": "An ornate masquerade mask with gold trim, a gem and a plume of feathers.",
+   "tintable": true,
+   "defaultColor": "#6A2BB8"
+  },
+  {
+   "id": "glasses_ninja",
+   "name": "Ninja Band",
+   "category": "glasses",
+   "description": "A ninja headband with a metal plate. The long tails at the back flow behind you.",
+   "tintable": true,
+   "defaultColor": "#C8202A"
   },
   {
    "id": "hat_crown",
@@ -466,6 +578,54 @@
    "defaultColor": "#2A2230"
   },
   {
+   "id": "hat_propeller",
+   "name": "Propeller Cap",
+   "category": "hats",
+   "description": "A quartered beanie cap with a little visor and a propeller that spins faster when you run.",
+   "tintable": true,
+   "defaultColor": "#3A7BFF"
+  },
+  {
+   "id": "hat_santa",
+   "name": "Santa Hat",
+   "category": "hats",
+   "description": "A floppy red Santa hat with a fluffy white trim and a pom-pom that swings.",
+   "tintable": true,
+   "defaultColor": "#D62A2A"
+  },
+  {
+   "id": "hat_wizard",
+   "name": "Wizard Hat",
+   "category": "hats",
+   "description": "A tall starry wizard hat with a wide brim and sparkles that drift around it.",
+   "tintable": true,
+   "defaultColor": "#2E3A9E"
+  },
+  {
+   "id": "hat_chef",
+   "name": "Chef Hat",
+   "category": "hats",
+   "description": "A tall puffy chef's toque. Bon appetit.",
+   "tintable": true,
+   "defaultColor": "#FFFFFF"
+  },
+  {
+   "id": "hat_mushroom",
+   "name": "Mushroom Cap",
+   "category": "hats",
+   "description": "A big spotted toadstool cap with frilly gills underneath. The spots glow a little at night.",
+   "tintable": true,
+   "defaultColor": "#E0302E"
+  },
+  {
+   "id": "hat_samurai",
+   "name": "Samurai Kabuto",
+   "category": "hats",
+   "description": "A lacquered samurai helmet with a flared neck guard and a golden crest.",
+   "tintable": true,
+   "defaultColor": "#2A2A34"
+  },
+  {
    "id": "tail_cat",
    "name": "Cat Tail",
    "category": "tails",
@@ -528,6 +688,22 @@
    "description": "An armoured scorpion tail that arches over your head, with a glowing venom stinger.",
    "tintable": true,
    "defaultColor": "#7A4630"
+  },
+  {
+   "id": "tail_peacock",
+   "name": "Peacock Fan",
+   "category": "tails",
+   "description": "A shimmering fan of peacock feathers with glowing eye spots. It sways as you walk.",
+   "tintable": false,
+   "defaultColor": "#1FA88A"
+  },
+  {
+   "id": "tail_mermaid",
+   "name": "Mermaid Fin",
+   "category": "tails",
+   "description": "A shimmering scaled fish tail that curls behind you and flicks its big fin.",
+   "tintable": true,
+   "defaultColor": "#2EC4B6"
   },
   {
    "id": "wings_angel",
@@ -600,6 +776,230 @@
    "description": "Armoured jet wings on a back-mounted reactor. The thrusters flicker and the lights take your colour.",
    "tintable": true,
    "defaultColor": "#36E2FF"
+  },
+  {
+   "id": "wings_bee",
+   "name": "Bee Wings",
+   "category": "wings",
+   "description": "Little see-through bee wings with dark veins that buzz super fast.",
+   "tintable": true,
+   "defaultColor": "#FFD23F"
+  },
+  {
+   "id": "wings_void",
+   "name": "Void Wings",
+   "category": "wings",
+   "description": "Dark wings with glowing purple veins, trailing little bits of the void.",
+   "tintable": true,
+   "defaultColor": "#B05CFF"
+  },
+  {
+   "id": "wings_leaf",
+   "name": "Leaf Wings",
+   "category": "wings",
+   "description": "Wings made of layered leaves that rustle as they flap.",
+   "tintable": true,
+   "defaultColor": "#5DBB4A"
+  },
+  {
+   "id": "face_mustache",
+   "name": "Handlebar Mustache",
+   "category": "faces",
+   "description": "A proper curly handlebar mustache. It twitches when you talk to people.",
+   "tintable": true,
+   "defaultColor": "#3A2618"
+  },
+  {
+   "id": "face_beard",
+   "name": "Wizard Beard",
+   "category": "faces",
+   "description": "A long flowing beard with a mustache. It sways as you walk.",
+   "tintable": true,
+   "defaultColor": "#E8E4DC"
+  },
+  {
+   "id": "face_bandana",
+   "name": "Bandana",
+   "category": "faces",
+   "description": "An outlaw bandana over your nose and mouth, with a knot at the back. The point flutters as you move.",
+   "tintable": true,
+   "defaultColor": "#C8202A"
+  },
+  {
+   "id": "face_clown",
+   "name": "Clown Nose",
+   "category": "faces",
+   "description": "A shiny red clown nose and rosy cheeks. Honk.",
+   "tintable": true,
+   "defaultColor": "#E8202A"
+  },
+  {
+   "id": "face_pipe",
+   "name": "Wooden Pipe",
+   "category": "faces",
+   "description": "A curved wooden pipe with a glowing bowl and little puffs of smoke.",
+   "tintable": true,
+   "defaultColor": "#7A4A2A"
+  },
+  {
+   "id": "neck_scarf",
+   "name": "Striped Scarf",
+   "category": "necks",
+   "description": "A chunky striped scarf wrapped round your neck, with ends that flap in the wind.",
+   "tintable": true,
+   "defaultColor": "#2E7BE8"
+  },
+  {
+   "id": "neck_bowtie",
+   "name": "Bowtie",
+   "category": "necks",
+   "description": "A dapper bowtie with a little polka dot pattern.",
+   "tintable": true,
+   "defaultColor": "#C8202A"
+  },
+  {
+   "id": "neck_chain",
+   "name": "Gold Chain",
+   "category": "necks",
+   "description": "A heavy gold chain with a big star medallion that swings as you walk.",
+   "tintable": false,
+   "defaultColor": "#F5C542"
+  },
+  {
+   "id": "neck_lei",
+   "name": "Flower Lei",
+   "category": "necks",
+   "description": "A Hawaiian flower lei draped round your neck. Aloha.",
+   "tintable": true,
+   "defaultColor": "#FF6FA8"
+  },
+  {
+   "id": "neck_bell",
+   "name": "Bell Collar",
+   "category": "necks",
+   "description": "A leather collar with a golden jingle bell that swings.",
+   "tintable": true,
+   "defaultColor": "#B83030"
+  },
+  {
+   "id": "back_backpack",
+   "name": "Adventure Pack",
+   "category": "backs",
+   "description": "A canvas backpack with a bedroll strapped on top and a lantern clipped to the side.",
+   "tintable": true,
+   "defaultColor": "#7A8A4A"
+  },
+  {
+   "id": "back_jetpack",
+   "name": "Jetpack",
+   "category": "backs",
+   "description": "Twin-tank jetpack with flickering exhaust flames. The colour sets the paint.",
+   "tintable": true,
+   "defaultColor": "#D83A3A"
+  },
+  {
+   "id": "back_guitar",
+   "name": "Guitar",
+   "category": "backs",
+   "description": "An acoustic guitar slung across your back on a strap.",
+   "tintable": true,
+   "defaultColor": "#C8843A"
+  },
+  {
+   "id": "back_swords",
+   "name": "Twin Katanas",
+   "category": "backs",
+   "description": "Two katanas crossed on your back in lacquered sheaths.",
+   "tintable": true,
+   "defaultColor": "#2A2A34"
+  },
+  {
+   "id": "back_shell",
+   "name": "Turtle Shell",
+   "category": "backs",
+   "description": "A domed turtle shell with hex plates and a carved rim.",
+   "tintable": true,
+   "defaultColor": "#4E9A3A"
+  },
+  {
+   "id": "shoulder_parrot",
+   "name": "Parrot",
+   "category": "shoulders",
+   "description": "A bright parrot that sits on your shoulder, bobs its head and flaps when you run.",
+   "tintable": true,
+   "defaultColor": "#E8302A"
+  },
+  {
+   "id": "shoulder_cat",
+   "name": "Shoulder Cat",
+   "category": "shoulders",
+   "description": "A tiny cat curled up on your shoulder. Its tail swishes and its ears twitch.",
+   "tintable": true,
+   "defaultColor": "#E8923A"
+  },
+  {
+   "id": "shoulder_dragon",
+   "name": "Baby Dragon",
+   "category": "shoulders",
+   "description": "A little dragon perched on your shoulder, flapping its wings and puffing tiny sparks.",
+   "tintable": true,
+   "defaultColor": "#3AA86A"
+  },
+  {
+   "id": "shoulder_slime",
+   "name": "Slime Buddy",
+   "category": "shoulders",
+   "description": "A wobbly little slime cube that bounces on your shoulder.",
+   "tintable": true,
+   "defaultColor": "#6CDB5A"
+  },
+  {
+   "id": "shoulder_owl",
+   "name": "Owl",
+   "category": "shoulders",
+   "description": "A round little owl that turns its head to look around and blinks its big eyes.",
+   "tintable": true,
+   "defaultColor": "#8A6A4A"
+  },
+  {
+   "id": "feet_sneakers",
+   "name": "Sneakers",
+   "category": "feet",
+   "description": "Chunky sneakers with white soles and bright laces. The colour sets the panels.",
+   "tintable": true,
+   "defaultColor": "#2E7BE8"
+  },
+  {
+   "id": "feet_rocket",
+   "name": "Rocket Boots",
+   "category": "feet",
+   "description": "Metal boots with jet nozzles in the heels. The flames flicker as you move.",
+   "tintable": true,
+   "defaultColor": "#9AA4B5"
+  },
+  {
+   "id": "feet_skates",
+   "name": "Roller Skates",
+   "category": "feet",
+   "description": "Retro roller skates with a toe stop. The wheels spin when you skate.",
+   "tintable": true,
+   "defaultColor": "#FF6FA8"
+  },
+  {
+   "id": "feet_cowboy",
+   "name": "Cowboy Boots",
+   "category": "feet",
+   "description": "Stitched leather cowboy boots with silver spurs that spin as you walk.",
+   "tintable": true,
+   "defaultColor": "#8A5A34"
+  },
+  {
+   "id": "feet_bunny",
+   "name": "Bunny Slippers",
+   "category": "feet",
+   "description": "Fluffy bunny slippers with floppy ears and little noses.",
+   "tintable": true,
+   "defaultColor": "#F4F1EE"
   }
  ]
 }

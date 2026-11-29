@@ -19,10 +19,12 @@ import java.util.Map;
 /** All cosmetics: the built-in catalog (assets/lmgclient/cosmetics) plus imported custom models. */
 public final class CosmeticRegistry {
 	/** Categories in the order the Cosmetics screen shows them. */
-	public static final String[] CATEGORIES = {"capes", "wings", "hats", "glasses", "ears", "tails", "auras", "custom"};
-	public static final Map<String, String> CATEGORY_NAMES = Map.of(
-			"capes", "Capes", "wings", "Wings", "hats", "Hats", "glasses", "Glasses",
-			"ears", "Ears", "tails", "Tails", "auras", "Auras", "custom", "Custom");
+	public static final String[] CATEGORIES = {"capes", "wings", "hats", "glasses", "faces", "ears", "necks", "backs", "shoulders", "tails", "feet", "auras", "custom"};
+	public static final Map<String, String> CATEGORY_NAMES = Map.ofEntries(
+			Map.entry("capes", "Capes"), Map.entry("wings", "Wings"), Map.entry("hats", "Hats"), Map.entry("glasses", "Glasses"),
+			Map.entry("faces", "Face"), Map.entry("ears", "Ears"), Map.entry("necks", "Neck"), Map.entry("backs", "Back"),
+			Map.entry("shoulders", "Shoulder"), Map.entry("tails", "Tails"), Map.entry("feet", "Feet"), Map.entry("auras", "Auras"),
+			Map.entry("custom", "Custom"));
 
 	private static final Gson GSON = new Gson();
 	private static final Map<String, CosmeticModel> MODELS = new LinkedHashMap<>();

@@ -64,7 +64,7 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			if ("glasses".equals(e.getKey())) {
 				nudgeY = glassesY;
 				nudgeZ = -glassesZ;
-			} else if ("tails".equals(e.getKey()) && state.showCape && state.skin != null && state.skin.cape() != null) {
+			} else if (("tails".equals(e.getKey()) || "backs".equals(e.getKey())) && state.showCape && state.skin != null && state.skin.cape() != null) {
 				nudgeZ = 1.4f;
 			}
 			CosmeticRenderer.render(pose, nodes, light, state, getParentModel(), model,
