@@ -168,6 +168,13 @@ public final class Winter {
 		// which way the camera looks, so snow behind you isn't built at all
 		org.joml.Vector3f fwd = new org.joml.Quaternionf(camState.orientation).transform(new org.joml.Vector3f(0, 0, -1));
 		float fx = fwd.x, fy = fwd.y, fz = fwd.z;
+		// ...nor what's off to the sides: anything outside the view cone (the screen's corners plus a margin for
+		// sprinting's wider view) is skipped. Each block's snow fits in a ball of radius ~0.9 around its middle.
+		Minecraft mc = Minecraft.getInstance();
+		double aspect = Math.max(1.0, (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()));
+		double halfV = Math.toRadians(mc.options.fov().get() * 1.2 / 2);
+		double halfDiag = Math.atan(Math.tan(halfV) * Math.sqrt(1 + aspect * aspect)) + Math.toRadians(6);
+		float cosCone = halfDiag >= Math.PI / 2 ? -2f : (float) Math.cos(halfDiag);
 		PoseStack pose = ctx.poseStack();
 		// a layer about 1.5 pixels thick (2 when it's fully settled)
 		float thick = (1f + Math.min(1f, cover) * 1.2f) * LmgConfig.WINTER_DEPTHS[LmgConfig.get().winterDepth] / 16f;
@@ -176,7 +183,13 @@ public final class Winter {
 				float x0 = (float) (c[0] - cam.x), z0 = (float) (c[2] - cam.z);
 				float y0 = (float) (c[1] / 16.0 - cam.y) + 0.002f, y1 = y0 + thick;
 				// behind the camera by more than a block and a half: can't be seen
-				if ((x0 + 0.5f) * fx + y0 * fy + (z0 + 0.5f) * fz < -1.5f) continue;
+				float mx = x0 + 0.5f, mz = z0 + 0.5f;
+				float along = mx * fx + y0 * fy + mz * fz;
+				if (along < -1.5f) continue;
+				if (cosCone > -1f) {
+					float dist = (float) Math.sqrt(mx * mx + y0 * y0 + mz * mz);
+					if (dist > 2f && along < (dist - 0.9f) * cosCone - 0.9f) continue;
+				}
 				float x1 = x0 + 1, z1 = z0 + 1;
 				// each block's snow is turned and shaded a little differently, so there's no grid
 				int h = (int) (hash(c[0] * 31 + 7, c[2] * 17 + 3) * 65535);
@@ -188,15 +201,24 @@ public final class Winter {
 				float v1 = thick;   // texture rows for the thin sides
 				int mask = c[5];
 				if (mask == 0xFFFF) {
-					top(vc, p, x0, y1, z0, 1f, 0f, 0f, 1f, rot, flip, argb, light);
+					top(vc, p, x0, y1, z0, 1f, 1f, 0f, 0f, rot, flip, argb, light);
 				} else {
-					// still settling: only the covered patches, a little thinner
+					// still settling: only the covered patches, a little thinner. Patches next to each other
+					// in a row are drawn as one strip.
 					float ty = y0 + thick * 0.6f;
-					for (int i = 0; i < 16; i++) {
-						if ((mask & 1 << i) == 0) continue;
-						float px0 = x0 + (i & 3) * 0.25f, pz0 = z0 + (i >> 2) * 0.25f, px1 = px0 + 0.25f, pz1 = pz0 + 0.25f;
-						float u0 = (i & 3) * 0.25f, v0 = (i >> 2) * 0.25f;
-						top(vc, p, px0, ty, pz0, 0.25f, u0, v0, 0.25f, rot, flip, argb, light);
+					for (int row = 0; row < 4; row++) {
+						int bits = mask >> (row * 4) & 15;
+						int col = 0;
+						while (col < 4) {
+							if ((bits & 1 << col) == 0) {
+								col++;
+								continue;
+							}
+							int start = col;
+							while (col < 4 && (bits & 1 << col) != 0) col++;
+							float w = (col - start) * 0.25f;
+							top(vc, p, x0 + start * 0.25f, ty, z0 + row * 0.25f, w, 0.25f, start * 0.25f, row * 0.25f, rot, flip, argb, light);
+						}
 					}
 				}
 				int s = c[4];
@@ -208,15 +230,18 @@ public final class Winter {
 		});
 	}
 
-	/** A flat square of snow, its texture turned by {@code rot} quarter turns (and maybe mirrored). */
-	private static void top(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float size,
-							float u, float v, float uvSize, int rot, boolean flip, int argb, int light) {
-		// corners go (x, z+size) (x+size, z+size) (x+size, z) (x, z); uv corners (u,v) (u+s,v) (u+s,v+s) (u,v+s).
+	/**
+	 * A flat w x d patch of snow at (x, z), showing the same w x d piece of the texture from (u, v), turned by
+	 * {@code rot} quarter turns (and maybe mirrored).
+	 */
+	private static void top(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float w, float d,
+							float u, float v, int rot, boolean flip, int argb, int light) {
+		// corners go (x, z+d) (x+w, z+d) (x+w, z) (x, z); uv corners (u,v) (u+w,v) (u+w,v+d) (u,v+d).
 		// Worked out inline (this runs thousands of times a frame, so no arrays).
 		for (int k = 0; k < 4; k++) {
 			int i = flip ? (3 - k + rot) & 3 : (k + rot) & 3;
-			float ax = k == 0 || k == 3 ? x : x + size, az = k <= 1 ? z + size : z;
-			float tu = i == 0 || i == 3 ? u : u + uvSize, tv = i <= 1 ? v : v + uvSize;
+			float ax = k == 0 || k == 3 ? x : x + w, az = k <= 1 ? z + d : z;
+			float tu = i == 0 || i == 3 ? u : u + w, tv = i <= 1 ? v : v + d;
 			Quads.vertex(vc, p, ax, y, az, tu, tv, argb, light, 0, 1, 0);
 		}
 	}

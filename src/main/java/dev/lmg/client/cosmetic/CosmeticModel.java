@@ -48,7 +48,18 @@ public final class CosmeticModel {
 		transient float cx, cy, cz;         // centre, for outward normals
 		transient float[] normals;          // per quad: nx, ny, nz (worked out once, pointing away from the centre)
 		transient Identifier textureId;
+		/** Quads still worth drawing on someone further away (indices into verts), or null for "all of them". */
+		transient int[] lodMid, lodFar;
+		/** Colours with the last tint already applied (replaced, never changed in place, when the tint changes). */
+		transient int tintedFor = -1;
+		transient int[] topTinted, bottomTinted;
 	}
+
+	/** Beyond these distances (blocks) bits smaller than about half a screen pixel are skipped. */
+	static final double LOD_MID = 24, LOD_FAR = 48;
+	/** Smallest quad (in model pixels squared, after part scaling) drawn at each distance. */
+	private static final float MID_MIN_AREA = 0.1f, FAR_MIN_AREA = 0.5f;
+
 
 	public static final class Anim {
 		public String type;                 // wave | spin | bob | twitch
@@ -58,7 +69,11 @@ public final class CosmeticModel {
 
 	/** Converts the raw JSON numbers into ready-to-draw arrays. Call once after loading. */
 	public CosmeticModel prepare() {
-		for (Part p : parts) {
+		float[] partScale = new float[parts.size()];
+		for (int pi = 0; pi < parts.size(); pi++) {
+			Part p = parts.get(pi);
+			partScale[pi] = (p.parent >= 0 && p.parent < pi ? partScale[p.parent] : 1f) * p.scale;
+			p.quads = withoutDoubles(p.quads, !"cutout".equals(p.render));
 			int n = p.quads.length;
 			p.verts = new float[n][20];
 			p.top = new int[n];
@@ -86,11 +101,84 @@ public final class CosmeticModel {
 			}
 			p.normals = new float[n * 3];
 			for (int i = 0; i < n; i++) CosmeticRenderer.normal(p.verts[i], p.cx, p.cy, p.cz, p.normals, i * 3);
+			float s2 = partScale[pi] * partScale[pi];
+			p.lodMid = bigEnough(p.verts, MID_MIN_AREA / s2);
+			p.lodFar = bigEnough(p.verts, FAR_MIN_AREA / s2);
 			if (customTexture != null) p.textureId = customTexture;
 			else p.textureId = LmgClient.id("textures/cosmetic/" + (p.texture == null ? "white.png" : p.texture));
 			if (p.anim == null) p.anim = new ArrayList<>();
 		}
 		return this;
+	}
+
+	/**
+	 * Drops a quad that's an exact copy of another one (same corners, colours and texture spots, in any order).
+	 * Cosmetics are drawn from both sides anyway, so the back-to-back copies used to make thin things two-sided
+	 * only doubled the work. For see-through parts two copies looked more solid than one, so the copy that stays
+	 * gets the alpha the pair added up to: 1 - (1 - a)^n.
+	 */
+	static double[][] withoutDoubles(double[][] quads, boolean blended) {
+		java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+		java.util.List<double[]> kept = new java.util.ArrayList<>(quads.length);
+		java.util.List<Integer> layers = new java.util.ArrayList<>(quads.length);
+		for (double[] q : quads) {
+			if (q.length < 22) continue;
+			String[] corners = new String[4];
+			for (int v = 0; v < 4; v++) {
+				long colour = (long) q[v < 2 ? 20 : 21];
+				corners[v] = Math.round(q[v * 5] * 1000) + "," + Math.round(q[v * 5 + 1] * 1000) + "," + Math.round(q[v * 5 + 2] * 1000)
+						+ "," + Math.round(q[v * 5 + 3] * 10000) + "," + Math.round(q[v * 5 + 4] * 10000) + "," + colour;
+			}
+			java.util.Arrays.sort(corners);
+			String key = String.join("|", corners) + (q.length > 22 && q[22] != 0 ? "|t" : "");
+			Integer at = seen.get(key);
+			if (at != null) {
+				layers.set(at, layers.get(at) + 1);
+				continue;
+			}
+			seen.put(key, kept.size());
+			kept.add(q);
+			layers.add(1);
+		}
+		if (kept.size() == quads.length) return quads;
+		double[][] out = new double[kept.size()][];
+		for (int i = 0; i < out.length; i++) {
+			double[] q = kept.get(i);
+			int n = layers.get(i);
+			if (blended && n > 1) {
+				q = q.clone();
+				q[20] = stackedAlpha((long) q[20], n);
+				q[21] = stackedAlpha((long) q[21], n);
+			}
+			out[i] = q;
+		}
+		return out;
+	}
+
+	private static double stackedAlpha(long argb, int layers) {
+		double a = ((argb >>> 24) & 255) / 255.0;
+		long a2 = Math.round((1 - Math.pow(1 - a, layers)) * 255);
+		return (double) ((Math.min(255, a2) << 24) | (argb & 0xFFFFFFL));
+	}
+
+	/** Indices of the quads at least this big, or null when that's all of them. */
+	private static int[] bigEnough(float[][] verts, float minArea) {
+		int[] keep = new int[verts.length];
+		int n = 0;
+		for (int i = 0; i < verts.length; i++) if (area(verts[i]) >= minArea) keep[n++] = i;
+		return n == verts.length ? null : java.util.Arrays.copyOf(keep, n);
+	}
+
+	/** Area of a quad (as two triangles), in model pixels squared. */
+	static float area(float[] v) {
+		return tri(v, 0, 5, 10) + tri(v, 0, 10, 15);
+	}
+
+	private static float tri(float[] v, int a, int b, int c) {
+		float ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+		float wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+		float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+		return 0.5f * (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 	}
 
 	public int defaultRgb() {

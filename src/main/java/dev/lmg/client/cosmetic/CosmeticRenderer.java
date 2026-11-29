@@ -32,6 +32,12 @@ public final class CosmeticRenderer {
 		float moving = Math.min(1f, state.walkAnimationSpeed * 1.5f);
 		boolean crouch = state.isCrouching;
 
+		// further away, skip the bits too small to see (full detail when zoomed in or taking photos)
+		double d2 = state.distanceToCameraSq;
+		int lod = dev.lmg.client.feature.Zoom.active() || dev.lmg.client.feature.PhotoMode.active() ? 0
+				: d2 > CosmeticModel.LOD_FAR * CosmeticModel.LOD_FAR ? 2
+				: d2 > CosmeticModel.LOD_MID * CosmeticModel.LOD_MID ? 1 : 0;
+
 		pose.pushPose();
 
 		Matrix4f[] mats = new Matrix4f[cosmetic.parts.size()];
@@ -80,16 +86,21 @@ public final class CosmeticRenderer {
 				default -> RenderTypes.entityCutout(part.textureId);
 			};
 			int partLight = emissive ? FULL_BRIGHT : light;
+			int[] only = lod == 2 ? part.lodFar : lod == 1 ? part.lodMid : null;
+			if (only != null && only.length == 0) continue;
+			int[] tops = tinted(part, tintRgb), bottoms = part.bottomTinted;
+			float[][] verts = part.verts;
+			float[] normals = part.normals;
 			pose.pushPose();
 			anchor(pose, model, part.anchorUsed);
 			pose.scale(PX, PX, PX);
 			if (nudgeY != 0 || nudgeZ != 0) pose.translate(0, nudgeY, nudgeZ);
 			pose.mulPose(m);
 			nodes.submitCustomGeometry(pose, type, (p, vc) -> {
-				for (int q = 0; q < part.verts.length; q++) {
-					int top = part.tint[q] ? tint(part.top[q], tintRgb) : part.top[q];
-					int bottom = part.tint[q] ? tint(part.bottom[q], tintRgb) : part.bottom[q];
-					quad(vc, p, part.verts[q], top, bottom, partLight, part.normals, q * 3);
+				if (only == null) {
+					for (int q = 0; q < verts.length; q++) quad(vc, p, verts[q], tops[q], bottoms[q], partLight, normals, q * 3);
+				} else {
+					for (int q : only) quad(vc, p, verts[q], tops[q], bottoms[q], partLight, normals, q * 3);
 				}
 			});
 			pose.popPose();
@@ -121,6 +132,24 @@ public final class CosmeticRenderer {
 			}
 			default -> 0f;
 		};
+	}
+
+	/**
+	 * The part's top colours with this tint applied (bottoms land in part.bottomTinted alongside). Worked out
+	 * once per tint instead of every frame; a new tint gets new arrays, so geometry already queued keeps its own.
+	 */
+	private static int[] tinted(CosmeticModel.Part part, int rgb) {
+		if (part.topTinted != null && part.tintedFor == rgb) return part.topTinted;
+		int n = part.top.length;
+		int[] top = new int[n], bottom = new int[n];
+		for (int q = 0; q < n; q++) {
+			top[q] = part.tint[q] ? tint(part.top[q], rgb) : part.top[q];
+			bottom[q] = part.tint[q] ? tint(part.bottom[q], rgb) : part.bottom[q];
+		}
+		part.bottomTinted = bottom;
+		part.topTinted = top;
+		part.tintedFor = rgb;
+		return top;
 	}
 
 	private static int tint(int argb, int rgb) {
