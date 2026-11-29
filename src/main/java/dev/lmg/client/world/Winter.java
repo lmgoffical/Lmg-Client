@@ -173,12 +173,14 @@ public final class Winter {
 		// which way the camera looks, so snow behind you isn't built at all
 		org.joml.Vector3f fwd = new org.joml.Quaternionf(camState.orientation).transform(new org.joml.Vector3f(0, 0, -1));
 		float fx = fwd.x, fy = fwd.y, fz = fwd.z;
-		// ...nor what's off to the sides: anything outside the view cone (the screen's corners plus a margin for
-		// sprinting's wider view) is skipped. Each block's snow fits in a ball of radius ~0.9 around its middle.
+		// ...nor what's off to the sides: anything outside the view cone through the screen's corners is skipped.
+		// The camera's own field of view for this frame already counts sprinting, speed, zoom and photo mode; the
+		// 10 degrees extra cover view bobbing. Each block's snow fits in a ball of radius ~0.9 around its middle.
 		Minecraft mc = Minecraft.getInstance();
 		double aspect = Math.max(1.0, (double) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight()));
-		double halfV = Math.toRadians(mc.options.fov().get() * 1.2 / 2);
-		double halfDiag = Math.atan(Math.tan(halfV) * Math.sqrt(1 + aspect * aspect)) + Math.toRadians(6);
+		float fov = mc.gameRenderer.mainCamera().getFov();
+		double halfV = Math.toRadians((fov > 1f ? fov : 179f) / 2);
+		double halfDiag = Math.atan(Math.tan(halfV) * Math.sqrt(1 + aspect * aspect)) + Math.toRadians(10);
 		float cosCone = halfDiag >= Math.PI / 2 ? -2f : (float) Math.cos(halfDiag);
 		PoseStack pose = ctx.poseStack();
 		// a layer about 1.5 pixels thick (2 when it's fully settled)
@@ -206,7 +208,7 @@ public final class Winter {
 				float v1 = thick;   // texture rows for the thin sides
 				int mask = c[5];
 				if (mask == 0xFFFF) {
-					top(vc, p, x0, y1, z0, 1f, 1f, 0f, 0f, rot, flip, argb, light);
+					top(vc, p, x0, y1, z0, 1f, 1f, 0f, 0f, 1f, 1f, rot, flip, argb, light);
 				} else {
 					// still settling: only the covered patches, a little thinner. Patches next to each other
 					// in a row are drawn as one strip.
@@ -222,7 +224,11 @@ public final class Winter {
 							int start = col;
 							while (col < 4 && (bits & 1 << col) != 0) col++;
 							float w = (col - start) * 0.25f;
-							top(vc, p, x0 + start * 0.25f, ty, z0 + row * 0.25f, w, 0.25f, start * 0.25f, row * 0.25f, rot, flip, argb, light);
+							// a quarter turn swaps which texture side runs along the strip, so take a piece of
+							// the texture the other way round (no stretching); it stays inside the texture
+							float uw = (rot & 1) == 0 ? w : 0.25f, vd = (rot & 1) == 0 ? 0.25f : w;
+							float u = Math.min(start * 0.25f, 1f - uw), v = Math.min(row * 0.25f, 1f - vd);
+							top(vc, p, x0 + start * 0.25f, ty, z0 + row * 0.25f, w, 0.25f, u, v, uw, vd, rot, flip, argb, light);
 						}
 					}
 				}
@@ -236,17 +242,17 @@ public final class Winter {
 	}
 
 	/**
-	 * A flat w x d patch of snow at (x, z), showing the same w x d piece of the texture from (u, v), turned by
-	 * {@code rot} quarter turns (and maybe mirrored).
+	 * A flat w x d patch of snow at (x, z), showing the uw x vd piece of the texture at (u, v), turned by
+	 * {@code rot} quarter turns (and maybe mirrored). For no stretching, uw x vd is w x d, or d x w when rot is odd.
 	 */
 	private static void top(com.mojang.blaze3d.vertex.VertexConsumer vc, PoseStack.Pose p, float x, float y, float z, float w, float d,
-							float u, float v, int rot, boolean flip, int argb, int light) {
-		// corners go (x, z+d) (x+w, z+d) (x+w, z) (x, z); uv corners (u,v) (u+w,v) (u+w,v+d) (u,v+d).
+							float u, float v, float uw, float vd, int rot, boolean flip, int argb, int light) {
+		// corners go (x, z+d) (x+w, z+d) (x+w, z) (x, z); uv corners (u,v) (u+uw,v) (u+uw,v+vd) (u,v+vd).
 		// Worked out inline (this runs thousands of times a frame, so no arrays).
 		for (int k = 0; k < 4; k++) {
 			int i = flip ? (3 - k + rot) & 3 : (k + rot) & 3;
 			float ax = k == 0 || k == 3 ? x : x + w, az = k <= 1 ? z + d : z;
-			float tu = i == 0 || i == 3 ? u : u + w, tv = i <= 1 ? v : v + d;
+			float tu = i == 0 || i == 3 ? u : u + uw, tv = i <= 1 ? v : v + vd;
 			Quads.vertex(vc, p, ax, y, az, tu, tv, argb, light, 0, 1, 0);
 		}
 	}

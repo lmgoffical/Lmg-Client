@@ -32,9 +32,12 @@ public final class CosmeticRenderer {
 		float moving = Math.min(1f, state.walkAnimationSpeed * 1.5f);
 		boolean crouch = state.isCrouching;
 
-		// further away, skip the bits too small to see (full detail when zoomed in or taking photos)
+		// other players further away skip the bits too small to see. Always full detail for you (menu previews draw
+		// your real player, even when freecam has the camera far away), with no world (title screen), when zoomed
+		// in, and in photo mode.
 		double d2 = state.distanceToCameraSq;
-		int lod = dev.lmg.client.feature.Zoom.active() || dev.lmg.client.feature.PhotoMode.active() ? 0
+		int lod = CosmeticsLayer.isYou(state) || net.minecraft.client.Minecraft.getInstance().level == null
+				|| dev.lmg.client.feature.Zoom.active() || dev.lmg.client.feature.PhotoMode.active() ? 0
 				: d2 > CosmeticModel.LOD_FAR * CosmeticModel.LOD_FAR ? 2
 				: d2 > CosmeticModel.LOD_MID * CosmeticModel.LOD_MID ? 1 : 0;
 
@@ -88,7 +91,8 @@ public final class CosmeticRenderer {
 			int partLight = emissive ? FULL_BRIGHT : light;
 			int[] only = lod == 2 ? part.lodFar : lod == 1 ? part.lodMid : null;
 			if (only != null && only.length == 0) continue;
-			int[] tops = tinted(part, tintRgb), bottoms = part.bottomTinted;
+			int slot = tinted(part, tintRgb);
+			int[] tops = part.topTinted[slot], bottoms = part.bottomTinted[slot];
 			float[][] verts = part.verts;
 			float[] normals = part.normals;
 			pose.pushPose();
@@ -135,21 +139,23 @@ public final class CosmeticRenderer {
 	}
 
 	/**
-	 * The part's top colours with this tint applied (bottoms land in part.bottomTinted alongside). Worked out
-	 * once per tint instead of every frame; a new tint gets new arrays, so geometry already queued keeps its own.
+	 * Slot in part.topTinted / part.bottomTinted holding the part's colours with this tint applied. Worked out
+	 * once per tint (four remembered per part) instead of every frame.
 	 */
-	private static int[] tinted(CosmeticModel.Part part, int rgb) {
-		if (part.topTinted != null && part.tintedFor == rgb) return part.topTinted;
+	private static int tinted(CosmeticModel.Part part, int rgb) {
+		for (int k = 0; k < 4; k++) if (part.tintKeys[k] == rgb && part.topTinted[k] != null) return k;
 		int n = part.top.length;
 		int[] top = new int[n], bottom = new int[n];
 		for (int q = 0; q < n; q++) {
 			top[q] = part.tint[q] ? tint(part.top[q], rgb) : part.top[q];
 			bottom[q] = part.tint[q] ? tint(part.bottom[q], rgb) : part.bottom[q];
 		}
-		part.bottomTinted = bottom;
-		part.topTinted = top;
-		part.tintedFor = rgb;
-		return top;
+		int k = part.tintNext;
+		part.tintNext = (k + 1) & 3;
+		part.topTinted[k] = top;
+		part.bottomTinted[k] = bottom;
+		part.tintKeys[k] = rgb;
+		return k;
 	}
 
 	private static int tint(int argb, int rgb) {

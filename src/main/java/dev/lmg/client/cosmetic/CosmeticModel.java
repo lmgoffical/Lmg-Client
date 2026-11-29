@@ -50,9 +50,14 @@ public final class CosmeticModel {
 		transient Identifier textureId;
 		/** Quads still worth drawing on someone further away (indices into verts), or null for "all of them". */
 		transient int[] lodMid, lodFar;
-		/** Colours with the last tint already applied (replaced, never changed in place, when the tint changes). */
-		transient int tintedFor = -1;
-		transient int[] topTinted, bottomTinted;
+		/**
+		 * Colours with a tint already applied, for the last few tints used (several players can wear the same
+		 * cosmetic in different colours). Arrays are replaced, never changed in place, since queued geometry
+		 * may still be holding the old ones.
+		 */
+		transient int[] tintKeys;            // set up in prepare()
+		transient int[][] topTinted, bottomTinted;
+		transient int tintNext;
 	}
 
 	/** Beyond these distances (blocks) bits smaller than about half a screen pixel are skipped. */
@@ -73,26 +78,31 @@ public final class CosmeticModel {
 		for (int pi = 0; pi < parts.size(); pi++) {
 			Part p = parts.get(pi);
 			partScale[pi] = (p.parent >= 0 && p.parent < pi ? partScale[p.parent] : 1f) * p.scale;
-			p.quads = withoutDoubles(p.quads, !"cutout".equals(p.render));
-			int n = p.quads.length;
-			p.verts = new float[n][20];
-			p.top = new int[n];
-			p.bottom = new int[n];
-			p.tint = new boolean[n];
+			// the centre (which way each quad's light faces) comes from every quad as written, copies included,
+			// so dropping the copies below can't flip any face's shading
 			double sx = 0, sy = 0, sz = 0;
 			int count = 0;
-			for (int i = 0; i < n; i++) {
-				double[] q = p.quads[i];
-				for (int k = 0; k < 20; k++) p.verts[i][k] = (float) q[k];
-				p.top[i] = (int) (long) q[20];
-				p.bottom[i] = (int) (long) q[21];
-				p.tint[i] = q.length > 22 && q[22] != 0;
+			for (double[] q : p.quads) {
+				if (q.length < 22) continue;
 				for (int v = 0; v < 4; v++) {
 					sx += q[v * 5];
 					sy += q[v * 5 + 1];
 					sz += q[v * 5 + 2];
 					count++;
 				}
+			}
+			p.quads = withoutDoubles(p.quads, !"cutout".equals(p.render));
+			int n = p.quads.length;
+			p.verts = new float[n][20];
+			p.top = new int[n];
+			p.bottom = new int[n];
+			p.tint = new boolean[n];
+			for (int i = 0; i < n; i++) {
+				double[] q = p.quads[i];
+				for (int k = 0; k < 20; k++) p.verts[i][k] = (float) q[k];
+				p.top[i] = (int) (long) q[20];
+				p.bottom[i] = (int) (long) q[21];
+				p.tint[i] = q.length > 22 && q[22] != 0;
 			}
 			if (count > 0) {
 				p.cx = (float) (sx / count);
@@ -104,6 +114,9 @@ public final class CosmeticModel {
 			float s2 = partScale[pi] * partScale[pi];
 			p.lodMid = bigEnough(p.verts, MID_MIN_AREA / s2);
 			p.lodFar = bigEnough(p.verts, FAR_MIN_AREA / s2);
+			p.tintKeys = new int[]{-1, -1, -1, -1};
+			p.topTinted = new int[4][];
+			p.bottomTinted = new int[4][];
 			if (customTexture != null) p.textureId = customTexture;
 			else p.textureId = LmgClient.id("textures/cosmetic/" + (p.texture == null ? "white.png" : p.texture));
 			if (p.anim == null) p.anim = new ArrayList<>();
