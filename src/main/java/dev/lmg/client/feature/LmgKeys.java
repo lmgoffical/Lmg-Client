@@ -29,6 +29,7 @@ public final class LmgKeys {
 	public static final KeyMapping WAYPOINT = key("waypoint", InputConstants.UNKNOWN.getValue());
 	public static final KeyMapping ORE_GLOW = key("ore_glow", InputConstants.UNKNOWN.getValue());
 	public static final KeyMapping COSMETICS = key("cosmetics", InputConstants.UNKNOWN.getValue());
+	public static final KeyMapping OPEN_COSMETICS = key("open_cosmetics", InputConstants.KEY_K);
 	public static final KeyMapping HUD_BAR = key("hud_bar", InputConstants.UNKNOWN.getValue());
 	public static final KeyMapping PROFILE = key("profile", InputConstants.UNKNOWN.getValue());
 	public static final KeyMapping CINEMATIC = key("cinematic", InputConstants.KEY_F7);
@@ -45,6 +46,7 @@ public final class LmgKeys {
 			new Bind(MINIMAP, "Minimap on/off", "The little map in the corner."),
 			new Bind(WAYPOINT, "Drop a waypoint", "Marks where you're standing."),
 			new Bind(ORE_GLOW, "Ore glow on/off", "Outlines nearby ores you can already see."),
+			new Bind(OPEN_COSMETICS, "Open cosmetics", "Capes, wings, hats and the rest."),
 			new Bind(COSMETICS, "Hide cosmetics", "Quick way to see your plain skin."),
 			new Bind(HUD_BAR, "HUD bar on/off", "The info bar at the top."),
 			new Bind(CINEMATIC, "Cinematic mode", "Film bars, no HUD, smooth camera."),
@@ -75,6 +77,9 @@ public final class LmgKeys {
 			LmgConfig.save();
 		}
 		while (FREECAM.consumeClick()) Freecam.toggle();
+		while (OPEN_COSMETICS.consumeClick()) {
+			if (mc.gui.screen() == null) mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(null));
+		}
 		while (WORLD_MAP.consumeClick()) {
 			if (mc.gui.screen() == null && mc.level != null) mc.gui.setScreen(new WorldMapScreen(null));
 		}

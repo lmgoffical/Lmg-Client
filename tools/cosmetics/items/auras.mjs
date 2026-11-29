@@ -40,6 +40,7 @@ function shield() {
       }
     }
   });
+  p.doubleSided();
   return c;
 }
 
@@ -59,19 +60,21 @@ function starOrbit() {
     };
     // each triangle drawn as a thick outline (3 bars) on both sides
     for (const [rot] of [[0], [Math.PI]]) {
-      const outer = tri(rot, 2.6, 0, 0), inner = tri(rot, 1.75, 0, 0);
+      const outer = tri(rot, 3.4, 0, 0), inner = tri(rot, 2.3, 0, 0);
       for (let k = 0; k < 3; k++) {
         const a0 = outer[k], a1 = outer[(k + 1) % 3], b0 = inner[k], b1 = inner[(k + 1) % 3];
         s.quad([...a0, 0, 0], [...a1, 1, 0], [...b1, 1, 1], [...b0, 0, 1], argb(1, 0xffffff), argb(1, 0xffffff), 1);
       }
     }
+    s.doubleSided();
     // soft glow disc behind
     const g = c.part("glow" + i, { parent: c.index(s), render: "emissive" });
     for (let k = 0; k < 16; k++) {
       const a0 = Math.PI * 2 * k / 16, a1 = Math.PI * 2 * (k + 1) / 16;
-      g.quad([0, 0, 0.05, 0, 0], [0, 0, 0.05, 1, 0], [Math.cos(a1) * 3.6, Math.sin(a1) * 3.6, 0.05, 1, 1], [Math.cos(a0) * 3.6, Math.sin(a0) * 3.6, 0.05, 0, 1],
+      g.quad([0, 0, 0.05, 0, 0], [0, 0, 0.05, 1, 0], [Math.cos(a1) * 4.6, Math.sin(a1) * 4.6, 0.05, 1, 1], [Math.cos(a0) * 4.6, Math.sin(a0) * 4.6, 0.05, 0, 1],
         argb(0.35, 0xffffff), argb(0, 0xffffff), 1);
     }
+    g.doubleSided();
   }
   return c;
 }

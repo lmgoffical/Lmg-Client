@@ -667,6 +667,12 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 						.withHint("You and your pet, beside the menu. Drag to spin."));
 				r.add(SettingRow.toggle("Hide cosmetics", () -> c.hideCosmetics, v -> c.hideCosmetics = v)
 						.withHint("Your plain skin, nothing else."));
+				r.add(SettingRow.slider("Glasses height", () -> c.glassesY, v -> c.glassesY = (float) v, -3, 3, 0.25,
+						v -> v == 0 ? "Normal" : (v < 0 ? "Up " : "Down ") + String.format(java.util.Locale.ROOT, "%.2f", Math.abs(v)).replaceAll("0+$", "").replaceAll("\\.$", "") + " px")
+						.withHint("Move glasses up or down so they sit on your skin's eyes. Other Lmg players see it too.").keywords("glasses eyes fit skin position"));
+				r.add(SettingRow.slider("Glasses distance", () -> c.glassesZ, v -> c.glassesZ = (float) v, -1.5, 1.5, 0.25,
+						v -> v == 0 ? "Normal" : (v < 0 ? "Closer " : "Further ") + String.format(java.util.Locale.ROOT, "%.2f", Math.abs(v)).replaceAll("0+$", "").replaceAll("\\.$", "") + " px")
+						.withHint("For skins with a face that sticks out, or a flat one.").keywords("glasses eyes fit skin position"));
 				r.add(SettingRow.toggle("Animated capes", () -> c.animatedCapes, v -> c.animatedCapes = v)
 						.withHint("Lmg capes move: lights shimmer, flames flicker, petals fall.").keywords("cape animation moving"));
 			}

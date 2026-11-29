@@ -67,7 +67,11 @@ function cleanData(raw: any) {
     if (Object.keys(colors).length >= 12) break;
     if (ITEM_ID.test(k) && typeof v === "string" && COLOR.test(v)) colors[k] = v;
   }
-  return { v: 1, pets: cleanPets, equipped, colors };
+  // where the wearer moved their glasses to fit their skin (model pixels, kept small)
+  const num = (v: unknown, lo: number, hi: number) =>
+    typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v * 4) / 4)) : 0;
+  const fit = { glassesY: num(raw?.fit?.glassesY, -3, 3), glassesZ: num(raw?.fit?.glassesZ, -1.5, 1.5) };
+  return { v: 1, pets: cleanPets, equipped, colors, fit };
 }
 
 Deno.serve(async (req) => {

@@ -45,7 +45,8 @@ public final class AvatarSync {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	/** What another player shared. */
-	public record Shared(List<PetConfig> pets, Map<String, String> equipped, Map<String, String> colors) {}
+	/** glassesY/Z: how far the wearer moved their glasses (pixels; + = lower / further from the face). */
+	public record Shared(List<PetConfig> pets, Map<String, String> equipped, Map<String, String> colors, float glassesY, float glassesZ) {}
 
 	private static final Map<UUID, Shared> REMOTE = new ConcurrentHashMap<>();
 	private static final Map<UUID, Long> CHECKED = new ConcurrentHashMap<>();
@@ -142,7 +143,13 @@ public final class AvatarSync {
 		Map<String, String> equipped = new HashMap<>(), colors = new HashMap<>();
 		if (data.has("equipped")) data.getAsJsonObject("equipped").entrySet().forEach(en -> equipped.put(en.getKey(), en.getValue().getAsString()));
 		if (data.has("colors")) data.getAsJsonObject("colors").entrySet().forEach(en -> colors.put(en.getKey(), en.getValue().getAsString()));
-		return new Shared(pets, equipped, colors);
+		float gy = 0, gz = 0;
+		if (data.has("fit") && data.get("fit").isJsonObject()) {
+			JsonObject fit = data.getAsJsonObject("fit");
+			if (fit.has("glassesY")) gy = Math.max(-3f, Math.min(3f, fit.get("glassesY").getAsFloat()));
+			if (fit.has("glassesZ")) gz = Math.max(-1.5f, Math.min(1.5f, fit.get("glassesZ").getAsFloat()));
+		}
+		return new Shared(pets, equipped, colors, gy, gz);
 	}
 
 	// ---- sharing yours ---------------------------------------------------------------------------
@@ -166,6 +173,10 @@ public final class AvatarSync {
 		}
 		data.add("equipped", equipped);
 		data.add("colors", colors);
+		JsonObject fit = new JsonObject();
+		fit.addProperty("glassesY", c.glassesY);
+		fit.addProperty("glassesZ", c.glassesZ);
+		data.add("fit", fit);
 		return data;
 	}
 

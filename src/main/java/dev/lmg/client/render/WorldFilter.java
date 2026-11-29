@@ -29,10 +29,11 @@ public final class WorldFilter {
 		return f == null ? null : f.effect;
 	}
 
-	/** Motion blur, if it's on (not in photo mode, where it would smear the shot). */
+	/** Motion blur, if it's on (not in photo mode, where it would smear the shot, nor while zooming). */
 	public static Identifier blur() {
 		int b = LmgConfig.get().motionBlur;
-		return PhotoMode.active() || b <= 0 || b >= BLUR.length ? null : BLUR[b];
+		if (PhotoMode.active() || dev.lmg.client.feature.Zoom.active() || b <= 0 || b >= BLUR.length) return null;
+		return BLUR[b];
 	}
 
 	private static final Identifier CHROMA = LmgClient.id("chroma");

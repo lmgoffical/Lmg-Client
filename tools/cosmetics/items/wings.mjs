@@ -95,12 +95,14 @@ function butterfly() {
       pivot: [sgn * 0.5, 5.2, 2.5], rot: [0, -sgn * 22, -sgn * 6], texture: "butterfly_upper.png", render: "translucent",
       anim: [wave("y", -sgn * 28, 0.3, { offset: -sgn * 18, movingSpeed: 0.2 })],
     });
-    upper.plane(0, -8.4, sgn * 11.5, 2.8, 0, 0, 1, 1, 0xffffffff, 1);
+    upper.plane(0, -8.4, sgn * 11.5, 2.8, 0, 0, 1, 1, 0xffffffff, 1)
+    upper.doubleSided();
     const lower = c.part(`${side}_lower`, {
       parent: c.index(upper), pivot: [0, 0, 0.08], rot: [0, 0, sgn * 4], texture: "butterfly_lower.png", render: "translucent",
       anim: [wave("y", -sgn * 6, 0.3, { phase: -0.5, movingSpeed: 0.2 })],
     });
-    lower.plane(0, 0.6, sgn * 8.2, 8.8, 0, 0, 1, 1, 0xffffffff, 1);
+    lower.plane(0, 0.6, sgn * 8.2, 8.8, 0, 0, 1, 1, 0xffffffff, 1)
+    lower.doubleSided();
   }
   // little body + antennae between the wings
   const bodyPart = c.part("thorax", { pivot: [0, 4.6, 2.6] });

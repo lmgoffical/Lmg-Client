@@ -573,6 +573,7 @@ public final class LmgConfig {
 	public java.util.List<dev.lmg.client.pet.PetConfig> pets = new java.util.ArrayList<>();
 	public boolean hideCosmetics = false;
 	public boolean animatedCapes = true;        // capes move (frames from textures/cosmetic/anim)
+	public float glassesY = 0f, glassesZ = 0f;  // move glasses to fit your skin's eyes (pixels; + = lower / further out)
 	public dev.lmg.client.crash.CrashReports.Mode crashReports = dev.lmg.client.crash.CrashReports.Mode.ASK;
 	public long crashesCheckedUpTo = 0;         // crash-reports newer than this are "new" (ms since 1970)
 
@@ -785,6 +786,8 @@ public final class LmgConfig {
 		barSize = clampIndex(barSize, BAR_SIZES.length, d.barSize);
 		zoomLevel = clampIndex(zoomLevel, ZOOM_LEVELS.length, d.zoomLevel);
 		if (crashReports == null) crashReports = dev.lmg.client.crash.CrashReports.Mode.ASK;
+		glassesY = Math.max(-3f, Math.min(3f, glassesY));
+		glassesZ = Math.max(-1.5f, Math.min(1.5f, glassesZ));
 		if (!(zoomAmount > 0)) zoomAmount = ZOOM_LEVELS[zoomLevel];
 		zoomAmount = Math.max(1.5f, Math.min(30f, zoomAmount));
 		zoomSpeed = Math.max(1, Math.min(10, zoomSpeed));

@@ -57,6 +57,12 @@ public class PetsScreen extends Screen implements dev.lmg.client.render.WorldFil
 		return list.get(selected);
 	}
 
+	private static final String EMPTY_TEXT = "No pets yet. They follow you, ride on your shoulder or sit on your head.";
+
+	private java.util.List<net.minecraft.util.FormattedCharSequence> emptyLines() {
+		return font.split(Component.literal(EMPTY_TEXT), LEFT_W - 14);
+	}
+
 	@Override
 	protected void init() {
 		W = Math.min(440, width - 16);
@@ -67,8 +73,8 @@ public class PetsScreen extends Screen implements dev.lmg.client.render.WorldFil
 		midW = W - LEFT_W - PREVIEW_W - 30;
 		addRenderableWidget(new SkinButton(x0 + 6, y0 + 6, 44, 13, Component.literal("< Back"), openedAt, this::onClose));
 
-		// left: your pets
-		int ly = y0 + HEADER + 22 + pets().size() * 40;
+		// left: your pets (or, with none yet, a few lines saying what pets do - the button goes under them)
+		int ly = y0 + HEADER + 22 + (pets().isEmpty() ? emptyLines().size() * 10 + 6 : pets().size() * 40);
 		if (pets().size() < Pets.MAX) {
 			addRenderableWidget(new SkinButton(x0 + 8, ly, LEFT_W - 8, 14, Component.literal("+ Add a pet"), openedAt, () -> {
 				PetConfig p = new PetConfig();
@@ -223,8 +229,8 @@ public class PetsScreen extends Screen implements dev.lmg.client.render.WorldFil
 			g.text(font, where, cx + 28, cy + 19, Draw.withAlpha(p.dim(), a), false);
 		}
 		if (pets().isEmpty()) {
-			int yy = y0 + HEADER + 40;
-			for (String line : new String[]{"No pets yet.", "Press + Add a pet.", "", "They follow you, ride", "on your shoulder or", "sit on your head."}) {
+			int yy = y0 + HEADER + 22;
+			for (var line : emptyLines()) {
 				g.text(font, line, x0 + 12, yy, Draw.withAlpha(p.dim(), a), false);
 				yy += 10;
 			}
