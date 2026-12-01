@@ -1,9 +1,9 @@
 {
-  "version": "0.42.0",
+  "version": "0.42.1",
   "minecraft": "26.3",
   "lmgClient": {
-    "file": "lmg-client-0.42.0.jar",
-    "sha1": "55ddde0a1f9643e2ea4ac5fa044493a4ae24695d"
+    "file": "lmg-client-0.42.1.jar",
+    "sha1": "cf1eaf9e45eff19b062a9efdf1f3db11d832f963"
   },
   "mods": [
     {
@@ -44,6 +44,10 @@
   ],
   "changelog": [
     {
+      "version": "0.42.1",
+      "text": "Cosmetics shown on you. In the Cosmetics shop, every card for something you wear (hats, glasses, face, ears, neck, shoulder pets, tails, auras, back and feet) now shows your own character with your skin, instead of a default head. Armour, held items and your cape are left off the cards so they don't hide anything, and your chosen colours and glasses fit show too. Capes and wings keep their pictures. On the main menu, before you've joined a world, the pictures stay."
+    },
+    {
       "version": "0.42",
       "text": "PvP update. A new Combat > PvP page puts every fight tool in one place. Keystrokes: W A S D, jump and your mouse buttons with clicks per second, lit up while held (shows the keys you've bound). Item counter: your totems, golden apples, pearls, wind charges, arrows, crystals and more, in neat slots; pick which in its gear, and your last one turns red. Cooldowns: seconds until your pearl, wind charge or knocked-down shield is ready. Totem pops: how many totems each player has popped since they last died, on the target info panel (or in chat if you like). Toggle sprint and toggle sneak right there, with a sprint status line. The PvP profile button swaps to a fight setup (clear view, these panels on, heavy effects off) and back. Panels you haven't moved now line up neatly instead of overlapping, and page tabs always fit across the menu."
     },
@@ -62,10 +66,6 @@
     {
       "version": "0.41",
       "text": "50 new cosmetics and five new kinds. New tabs: Face (mustache, wizard beard, bandana, clown nose, pipe), Neck (striped scarf, bowtie, gold chain, flower lei, bell collar), Back (adventure pack, jetpack, guitar, twin katanas, turtle shell), Shoulder pets (parrot, cat, baby dragon, slime, owl) and Feet (sneakers, rocket boots, roller skates whose wheels spin, cowboy boots, bunny slippers). Plus Propeller Cap, Santa, Wizard, Chef, Mushroom and Samurai hats, Laser Eyes, Masquerade Mask, Ninja Band, Unicorn Horn, Wolf and Mouse Ears, Peacock Fan, Mermaid Fin, Bee, Void and Leaf Wings, Snowfall, Music Notes, Bubbles and Storm auras, and four moving capes: Snowy Village, Equalizer, Lava Lamp and Fireworks. Glowing and see-through parts now show from every side."
-    },
-    {
-      "version": "0.40",
-      "text": "Your feedback, fixed. Includes the 0.39 remake of every cosmetic. Tails start just outside your cape instead of hiding under it. New Glasses height and Glasses distance sliders (You > Outfit) line glasses up with your skin's eyes, and other Lmg players see it too. Motion blur pauses while you zoom and no longer leaves ghostly smears on fast changes. Cosmetics are easier to find: press K, use the new Cosmetics button in the pause menu, or the highlighted button on the Right Shift home. The empty Pets screen no longer overlaps itself."
     }
   ],
   "editions": [

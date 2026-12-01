@@ -36,7 +36,14 @@ public class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		if (state.isInvisible) return;
 		Map<String, String> equipped, colors;
 		float glassesY, glassesZ;
-		if (isYou(state)) {
+		Map<String, String> preview = state instanceof PreviewOutfit po ? po.lmg$previewOutfit() : null;
+		if (preview != null) {
+			// a Cosmetics card showing one cosmetic on you: just that, in your colours and glasses fit
+			equipped = preview;
+			colors = LmgConfig.get().cosmeticColors;
+			glassesY = LmgConfig.get().glassesY;
+			glassesZ = LmgConfig.get().glassesZ;
+		} else if (isYou(state)) {
 			if (LmgConfig.get().hideCosmetics) return;
 			equipped = LmgConfig.get().equipped;
 			colors = LmgConfig.get().cosmeticColors;

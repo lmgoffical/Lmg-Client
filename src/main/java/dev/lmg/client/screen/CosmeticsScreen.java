@@ -366,7 +366,12 @@ public class CosmeticsScreen extends Screen implements dev.lmg.client.render.Wor
 			drawSkinFace(g, id, icx, icy, 30, a);
 		} else {
 			CosmeticModel m = CosmeticRegistry.get(id);
-			if (m != null && !m.custom) {
+			Frame frame = m == null ? null : frameFor(m);
+			if (frame != null && minecraft.player != null && a > 0.3f) {
+				// you, with your skin, wearing just this one
+				int half = 23;
+				drawWearing(g, m, frame, (int) icx - half, (int) icy - half, (int) icx + half, (int) icy + half, h);
+			} else if (m != null && !m.custom) {
 				Draw.texture(g, LmgClient.id("textures/cosmetic/icons/" + id + ".png"), 128, icx, icy, 46 + 4 * h, 0, Draw.white(a));
 			} else {
 				Draw.roundRect(g, (int) icx - 13, (int) icy - 13, (int) icx + 13, (int) icy + 13, 4, Draw.withAlpha(p.accent, 0.18f * a));
@@ -538,6 +543,71 @@ public class CosmeticsScreen extends Screen implements dev.lmg.client.render.Wor
 		if (which == 1 && (ht[1] < 0.05f || ht[1] > 0.95f)) ht[1] = 0.5f;
 		int rgb = which == 1 ? fromHueTone(t, ht[1]) : fromHueTone(ht[0], t);
 		LmgConfig.get().cosmeticColors.put(m.id, String.format(java.util.Locale.ROOT, "#%06X", rgb));
+	}
+
+	/** How a card frames you: turned {@code yaw} degrees, {@code y} blocks up at the middle, {@code scale} pixels a block. */
+	private record Frame(float yaw, float y, float scale) {}
+
+	/** Cards for cosmetics worn on you; capes and wings keep their pictures (nobody in them). */
+	private static Frame frameFor(CosmeticModel m) {
+		if (m.custom) return null;
+		if (m.id.equals("aura_halo")) return new Frame(-25, 1.9f, 46);
+		return switch (m.category) {
+			case "hats" -> new Frame(-25, 1.86f, 50);
+			case "glasses" -> new Frame(-25, 1.74f, 66);
+			case "faces" -> new Frame(-25, 1.6f, 56);
+			case "ears" -> new Frame(-25, 1.86f, 52);
+			case "necks" -> new Frame(-25, 1.5f, 48);
+			case "shoulders" -> new Frame(-30, 1.55f, 40);
+			case "auras" -> new Frame(-20, 1.0f, 21);
+			case "tails" -> new Frame(155, 0.72f, 28);
+			case "backs" -> new Frame(155, 1.15f, 30);
+			case "feet" -> new Frame(-25, 0.2f, 40);
+			default -> null;
+		};
+	}
+
+	/**
+	 * A card's thumbnail: you (your skin, no armour, nothing in your hands, no cape) wearing only {@code m},
+	 * framed on the part it sits on. Drawn live, so a new skin shows straight away.
+	 */
+	private void drawWearing(GuiGraphicsExtractor g, CosmeticModel m, Frame f, int x1, int y1, int x2, int y2, float lift) {
+		var player = minecraft.player;
+		EntityRenderState state = minecraft.getEntityRenderDispatcher().getRenderer(player).createRenderState(player, 1f);
+		if (!(state instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState av)) return;
+		av.bodyRot = 180f + f.yaw();
+		av.yRot = 0f;
+		av.xRot = 0f;
+		av.boundingBoxWidth /= av.scale;
+		av.boundingBoxHeight /= av.scale;
+		av.scale = 1f;
+		av.walkAnimationPos = 0f;
+		av.walkAnimationSpeed = 0f;
+		av.isCrouching = false;
+		av.isFallFlying = false;
+		av.isUsingItem = false;
+		av.swingAnimation = 0f;
+		av.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		av.chestEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		av.legsEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		av.feetEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		av.rightHandItemState.clear();
+		av.leftHandItemState.clear();
+		av.headItem.clear();
+		av.heldOnHead.clear();
+		av.wornHeadProfile = null;
+		av.parrotOnLeftShoulder = null;
+		av.parrotOnRightShoulder = null;
+		av.arrowCount = 0;
+		av.stingerCount = 0;
+		av.showCape = false;
+		av.nameTag = null;
+		if (av instanceof dev.lmg.client.emote.EmoteHolder emote) emote.lmg$setEmote(null, 0f);
+		if (av instanceof dev.lmg.client.cosmetic.PreviewOutfit outfit) outfit.lmg$setPreviewOutfit(java.util.Map.of(m.category, m.id));
+		state.shadowPieces.clear();
+		Quaternionf tilt = new Quaternionf().rotateX((float) Math.toRadians(-8));
+		Quaternionf rot = new Quaternionf().rotateZ((float) Math.PI).mul(tilt);
+		g.entity(state, f.scale() * (1f + 0.08f * lift), new Vector3f(0f, f.y(), 0f), rot, tilt, x1, y1, x2, y2);
 	}
 
 	/** Draws you, spun by {@code yaw} degrees, like the inventory does but with free rotation. */

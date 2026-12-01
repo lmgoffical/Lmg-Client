@@ -144,6 +144,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (want("cosall")) cosAll(ctx, world);
 			if (want("skeetdrag")) skeetDrag(ctx);
 			if (want("pvp")) pvp(ctx, world);
+			if (want("cosface")) cosFace(ctx, world);
 		}
 		ctx.runOnClient(mc -> LmgConfig.get().welcomeSeen = true);
 	}
@@ -1464,6 +1465,34 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(mc.gui.screen())));
 		ctx.waitTicks(40);
 		clickHatsTab(ctx, "world");
+	}
+
+	/** Cosmetics cards drawn on you (your skin), for every kind that's worn on you. */
+	private void cosFace(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		scene(world);
+		ctx.runOnClient(mc -> {
+			LmgConfig.get().equipped.clear();
+			LmgConfig.get().equipped.put("hats", "hat_crown");
+		});
+		world.getServer().runCommand("item replace entity @a armor.head with diamond_helmet");
+		world.getServer().runCommand("item replace entity @a weapon.mainhand with diamond_sword");
+		for (String t : new String[]{"hats", "glasses", "faces", "ears", "necks", "shoulders", "tails", "auras", "backs", "feet", "wings"}) {
+			ctx.runOnClient(mc -> {
+				try {
+					var f = dev.lmg.client.screen.CosmeticsScreen.class.getDeclaredField("lastTab");
+					f.setAccessible(true);
+					f.set(null, t);
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
+				mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(null));
+			});
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("cosface-" + t);
+		}
+		ctx.setScreen(() -> null);
+		world.getServer().runCommand("clear @a");
+		ctx.runOnClient(mc -> LmgConfig.get().equipped.clear());
 	}
 
 	/** The PvP page and its panels: keystrokes, item counter, cooldowns (a real pearl throw), sprint status, totem pops. */
