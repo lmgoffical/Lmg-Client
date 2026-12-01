@@ -47,7 +47,8 @@ public class PvpHud implements HudElement {
 			valueW = Math.max(valueW, font.width(l[1]));
 		}
 		int w = 8 + labelW + 10 + Math.max(valueW, 28) + 8, h = 6 + lines.size() * 11 + 3;
-		int[] at = HudLayout.place(HudLayout.Element.PVP, 6, g.guiHeight() / 2 - h / 2, w, h, g.guiWidth(), g.guiHeight());
+		int[] at = HudLayout.place(HudLayout.Element.PVP, 6, Math.max(g.guiHeight() / 2 - h / 2,
+				HudLayout.below(6, 6 + w, 0, HudLayout.Element.HUD_BAR, HudLayout.Element.STATUS, HudLayout.Element.KEYS)), w, h, g.guiWidth(), g.guiHeight());
 		HudLayout.report(HudLayout.Element.PVP, at[0], at[1], w, h);
 		int x = at[0], y = at[1];
 		int acc = c.accentRgb();

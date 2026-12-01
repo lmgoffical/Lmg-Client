@@ -99,7 +99,12 @@ public class TargetHud implements HudElement {
 		}
 		String hp = String.format(absorption > 0 ? "%.1f +%.0f ❤" : "%.1f ❤", health, absorption);
 		g.text(font, hp, WIDTH - 7 - font.width(hp), barY + barH + 2, Draw.withAlpha(0xFF6B6B, appear), false);
-		g.text(font, "/ " + Math.round(max), 7, barY + barH + 2, Draw.withAlpha(0x6E6E78, appear), false);
+		String of = "/ " + Math.round(max);
+		g.text(font, of, 7, barY + barH + 2, Draw.withAlpha(0x6E6E78, appear), false);
+		// totems they've popped since they last died
+		int pops = HudLayout.editing && e == mc.player ? 2 : dev.lmg.client.pvp.TotemPops.of(e);
+		if (pops > 0) g.text(font, pops + (pops == 1 ? " pop" : " pops"), 7 + font.width(of) + 6, barY + barH + 2,
+				Draw.withAlpha(0xF2C14E, appear), false);
 
 		int rowY = 34;
 		// armor + held items, drawn a bit smaller

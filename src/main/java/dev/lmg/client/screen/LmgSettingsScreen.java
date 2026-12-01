@@ -37,7 +37,7 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 	private static final Category[] CATS = {
 			new Category("Visuals", new Page("Sky", "sky, time, fog and clouds"), new Page("Weather", "rain, snow and winter"), new Page("Effects", "filters, lens and name tags"), new Page("Cinematic", "shaders, film mode and photos")),
 			new Category("You", new Page("Outfit", "cosmetics, pets and you"), new Page("Trails", "particles around you"), new Page("Items", "what's in your hand"), new Page("Sharing", "what other Lmg players see")),
-			new Category("Combat", new Page("Target", "whatever you're aiming at"), new Page("Crosshair", "shape, colour and size"), new Page("Hits", "effects, numbers and sounds"), new Page("Clarity", "seeing clearly in a fight")),
+			new Category("Combat", new Page("PvP", "keystrokes, counters and toggles"), new Page("Target", "whatever you're aiming at"), new Page("Crosshair", "shape, colour and size"), new Page("Hits", "effects, numbers and sounds"), new Page("Clarity", "seeing clearly in a fight")),
 			new Category("HUD", new Page("Bar", "the bar at the top"), new Page("Panels", "PvP stats, armour, hotbar"), new Page("Maps", "minimap, map and waypoints")),
 			new Category("Social", new Page("Friends", "who's online and joining them"), new Page("Emotes", "the emote wheel"), new Page("UID", "your Lmg number")),
 			new Category("Menu", new Page("Look", "how this menu looks"), new Page("Main menu", "the title screen"), new Page("Help", "the tour, safety and mods")),
@@ -170,10 +170,15 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 			searchBox = null;
 			// the group's pages, along the top of the content
 			Category cat = CATS[lastCat];
+			// tabs get less padding when a group has more pages, so they always fit across the top
+			int textW = 0;
+			for (Page pg : cat.pages()) textW += font.width(pg.name());
+			int gaps = 3 * (cat.pages().length - 1), room = panelX + panelW() - 10 - px;
+			int pad = Math.max(4, Math.min(12, (room - textW - gaps) / cat.pages().length));
 			for (int i = 0; i < cat.pages().length; i++) {
 				final int index = i;
 				String name = cat.pages()[i].name();
-				int w = font.width(name) + 12;
+				int w = font.width(name) + pad;
 				addRenderableWidget(new PageTab(px, py, w, 12, name, () -> lastPage[lastCat] == index, () -> showPage(lastCat, index)));
 				px += w + 3;
 			}
@@ -288,7 +293,7 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 		s.add(new Step("Settings", "Click a setting to change it. Point at one and the line at the bottom says what it does. Colours open a picker: drag the dot and the slider.",
 				null, () -> new int[]{cx0 + 2, rowsTop, cx1 - 4, rowsTop + 4 * ROW_GAP + 4}));
 		s.add(new Step("More options", "Crosshairs live in Combat > Crosshair. A little gear next to a setting means it has more options - click it.",
-				() -> showPage(2, 1), () -> new int[]{cx0 + 2, rowsTop, cx1 - 4, rowsTop + 4 * ROW_GAP + 4}));
+				() -> showPage(2, 2), () -> new int[]{cx0 + 2, rowsTop, cx1 - 4, rowsTop + 4 * ROW_GAP + 4}));
 		s.add(new Step("Search", "Can't find something? Click Search, or just start typing anywhere in this menu.",
 				null, () -> searchTabRect));
 		s.add(new Step("Friends", "See who's online, where they're playing, and join them. Key: O.",
@@ -722,6 +727,52 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 						() -> c.othersRange = step(c.othersRange, LmgConfig.OTHERS_RANGES.length, -1))
 						.withHint("Further players are drawn plain."));
 			}
+			case "PvP" -> {
+				boolean inPvp = "PvP".equals(c.activeProfile);
+				r.add(SettingRow.button("PvP profile", () -> inPvp ? "Back" : "Switch", () -> {
+					dev.lmg.client.feature.Looks.switchTo(inPvp ? "Everyday" : "PvP", msg -> toast("Profiles", msg));
+					rebuildWidgets();
+				}).withHint(inPvp ? "You're on it. Back goes to your Everyday setup." : "A setup just for fights: clear view, these panels on, heavy effects off.")
+						.keywords("preset mode fps"));
+				r.add(SettingRow.toggle("PvP stats", () -> c.pvpHud, v -> c.pvpHud = v)
+						.withHint("Clicks per second, combo and reach.").keywords("cps combo reach")
+						.withMore(() -> more("PvP stats", "A small panel; only counts real hits", () -> List.of(
+								SettingRow.toggle("Clicks per second", () -> c.pvpCps, v -> c.pvpCps = v)
+										.withHint("Left | right clicks in the last second."),
+								SettingRow.toggle("Combo", () -> c.pvpCombo, v -> c.pvpCombo = v)
+										.withHint("Hits in a row without getting hit back."),
+								SettingRow.toggle("Reach", () -> c.pvpReach, v -> c.pvpReach = v)
+										.withHint("How far away your last hit landed.")),
+								() -> { c.pvpCps = true; c.pvpCombo = true; c.pvpReach = true; })));
+				r.add(SettingRow.toggle("Keystrokes", () -> c.keystrokes, v -> c.keystrokes = v)
+						.withHint("W A S D, jump and your mouse buttons, lit while held.").keywords("keys wasd cps")
+						.withMore(() -> more("Keystrokes", "Shows the keys you've bound", () -> List.of(
+								SettingRow.toggle("Mouse buttons", () -> c.keystrokesMouse, v -> c.keystrokesMouse = v),
+								SettingRow.toggle("Clicks per second", () -> c.keystrokesCps, v -> c.keystrokesCps = v)
+										.withHint("On the mouse buttons."),
+								SettingRow.toggle("Jump bar", () -> c.keystrokesSpace, v -> c.keystrokesSpace = v)),
+								() -> { c.keystrokesMouse = true; c.keystrokesCps = true; c.keystrokesSpace = true; })));
+				r.add(SettingRow.toggle("Item counter", () -> c.itemCounter, v -> c.itemCounter = v)
+						.withHint("How many totems, golden apples, pearls... you carry.").keywords("totem gapple pearl arrows crystals")
+						.withMore(() -> more("Item counter", "Only kinds you're carrying show up", this::itemCounterRows,
+								() -> { c.itemCounterItems.clear(); c.itemCounterItems.addAll(LmgConfig.itemCounterDefault()); })));
+				r.add(SettingRow.toggle("Cooldowns", () -> c.cooldownHud, v -> c.cooldownHud = v)
+						.withHint("Seconds until your pearl, wind charge or shield is ready.").keywords("pearl timer"));
+				r.add(SettingRow.toggle("Toggle sprint", () -> minecraft.options.toggleSprint().get(),
+								v -> { minecraft.options.toggleSprint().set(v); minecraft.options.save(); })
+						.withHint("Tap sprint once instead of holding it. Minecraft's own setting."));
+				r.add(SettingRow.toggle("Toggle sneak", () -> minecraft.options.toggleCrouch().get(),
+								v -> { minecraft.options.toggleCrouch().set(v); minecraft.options.save(); })
+						.withHint("Tap sneak once instead of holding it. Minecraft's own setting.").keywords("crouch"));
+				r.add(SettingRow.toggle("Sprint status", () -> c.statusHud, v -> c.statusHud = v)
+						.withHint("\"Sprinting (toggled)\" in the corner."));
+				r.add(SettingRow.toggle("Totem pops", () -> c.totemPops, v -> c.totemPops = v)
+						.withHint("Totems each player popped, on the target info panel.").keywords("crystal")
+						.withMore(() -> more("Totem pops", "Counts from the pop everyone sees", () -> List.of(
+								SettingRow.toggle("Say it in chat", () -> c.totemPopChat, v -> c.totemPopChat = v)
+										.withHint("Only you see the line.")),
+								() -> c.totemPopChat = false)));
+			}
 			case "Target" -> {
 				r.add(SettingRow.toggle("Glowing outline", () -> c.targetOutline, v -> c.targetOutline = v)
 						.withHint("Outlines whoever you aim at.").withCost(1));
@@ -851,16 +902,6 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 						.withHint("\"2 friends on\" in the bar (with Friends on)."));
 			}
 			case "Panels" -> {
-				r.add(SettingRow.toggle("PvP stats", () -> c.pvpHud, v -> c.pvpHud = v)
-						.withHint("Clicks per second, combo and reach. Drag it in Edit HUD.").keywords("cps combo reach")
-						.withMore(() -> more("PvP stats", "A small panel; only counts real hits", () -> List.of(
-								SettingRow.toggle("Clicks per second", () -> c.pvpCps, v -> c.pvpCps = v)
-										.withHint("Left | right clicks in the last second."),
-								SettingRow.toggle("Combo", () -> c.pvpCombo, v -> c.pvpCombo = v)
-										.withHint("Hits in a row without getting hit back."),
-								SettingRow.toggle("Reach", () -> c.pvpReach, v -> c.pvpReach = v)
-										.withHint("How far away your last hit landed.")),
-								() -> { c.pvpCps = true; c.pvpCombo = true; c.pvpReach = true; })));
 				r.add(SettingRow.toggle("Armour", () -> c.armourHud, v -> c.armourHud = v)
 						.withHint("Your armour with how worn it is. Blinks before it breaks.").keywords("durability")
 						.withMore(() -> more("Armour", "Durability at a glance", () -> List.of(
@@ -1105,6 +1146,19 @@ public class LmgSettingsScreen extends Screen implements dev.lmg.client.render.W
 	}
 
 	/** Opens the "more options" card for a setting. */
+	/** One switch per item the counter can show. */
+	private List<SettingRow> itemCounterRows() {
+		List<SettingRow> out = new java.util.ArrayList<>();
+		List<String> chosen = LmgConfig.get().itemCounterItems;
+		for (String[] choice : LmgConfig.ITEM_COUNTER_CHOICES) {
+			out.add(SettingRow.toggle(choice[1], () -> chosen.contains(choice[0]), v -> {
+				chosen.remove(choice[0]);
+				if (v) chosen.add(choice[0]);
+			}));
+		}
+		return out;
+	}
+
 	private void more(String title, String about, java.util.function.Supplier<List<SettingRow>> rows, Runnable reset) {
 		minecraft.gui.setScreen(new MoreOptionsScreen(this, title, about, rows, reset));
 	}

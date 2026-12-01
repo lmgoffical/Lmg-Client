@@ -74,6 +74,10 @@ public class LmgClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, id("lens"), dev.lmg.client.render.LensOverlay::draw);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("pvp_hud"), new dev.lmg.client.hud.PvpHud());
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("armour_hud"), new dev.lmg.client.hud.ArmourHud());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("keystrokes"), new dev.lmg.client.hud.KeystrokesHud());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("item_counter"), new dev.lmg.client.hud.ItemCounterHud());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("cooldowns"), new dev.lmg.client.hud.CooldownHud());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("sprint_status"), new dev.lmg.client.hud.StatusHud());
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("death_compass"),
 				(graphics, delta) -> dev.lmg.client.map.DeathTrail.drawCompass(graphics, Minecraft.getInstance()));
 		// Save the map when you leave a world or close the game.

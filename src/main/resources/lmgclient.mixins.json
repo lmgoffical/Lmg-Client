@@ -31,6 +31,8 @@
     "SelectionListMixin",
     "SliderMixin",
     "TotemParticleMixin",
+    "TotemPopMixin",
+    "ItemCooldownsMixin",
     "WeatherEffectRendererMixin",
     "LivingDamageMixin",
     "MouseClickMixin",

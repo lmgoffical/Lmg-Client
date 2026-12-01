@@ -11,7 +11,8 @@ import java.util.Map;
  */
 public final class HudLayout {
 	public enum Element {
-		HUD_BAR("HUD bar"), TARGET("Target info"), POTIONS("Potion effects"), MINIMAP("Minimap"), PVP("PvP stats"), ARMOUR("Armour");
+		HUD_BAR("HUD bar"), TARGET("Target info"), POTIONS("Potion effects"), MINIMAP("Minimap"), PVP("PvP stats"), ARMOUR("Armour"),
+		KEYS("Keystrokes"), ITEMS("Item counter"), COOLDOWNS("Cooldowns"), STATUS("Sprint status");
 
 		public final String label;
 
@@ -50,6 +51,27 @@ public final class HudLayout {
 		return at != null && System.currentTimeMillis() - at < 300 ? BOUNDS.get(e) : null;
 	}
 
+	/** True if the element hasn't been dragged anywhere (it uses its default spot). */
+	public static boolean atDefault(Element e) {
+		return getX(e) < 0 || getY(e) < 0;
+	}
+
+	/**
+	 * For default spots that stack: just below the lowest of {@code above} that's showing and shares any of the
+	 * columns x0..x1 (wherever it was put); {@code otherwise} if none does.
+	 */
+	public static int below(int x0, int x1, int otherwise, Element... above) {
+		int y = otherwise;
+		boolean any = false;
+		for (Element e : above) {
+			int[] b = bounds(e);
+			if (b == null || b[0] >= x1 || b[0] + b[2] <= x0) continue;
+			y = any ? Math.max(y, b[1] + b[3] + 4) : b[1] + b[3] + 4;
+			any = true;
+		}
+		return y;
+	}
+
 	/** Saves a new top-left position (in pixels) for an element. */
 	public static void move(Element e, int x, int y, int w, int h, int screenW, int screenH) {
 		float fx = screenW - w <= 0 ? 0 : x / (float) (screenW - w);
@@ -70,6 +92,10 @@ public final class HudLayout {
 			case MINIMAP -> c.minimapX;
 			case PVP -> c.pvpX;
 			case ARMOUR -> c.armourX;
+			case KEYS -> c.keysX;
+			case ITEMS -> c.itemsX;
+			case COOLDOWNS -> c.cooldownsX;
+			case STATUS -> c.statusX;
 		};
 	}
 
@@ -82,6 +108,10 @@ public final class HudLayout {
 			case MINIMAP -> c.minimapY;
 			case PVP -> c.pvpY;
 			case ARMOUR -> c.armourY;
+			case KEYS -> c.keysY;
+			case ITEMS -> c.itemsY;
+			case COOLDOWNS -> c.cooldownsY;
+			case STATUS -> c.statusY;
 		};
 	}
 
@@ -94,6 +124,10 @@ public final class HudLayout {
 			case MINIMAP -> { c.minimapX = x; c.minimapY = y; }
 			case PVP -> { c.pvpX = x; c.pvpY = y; }
 			case ARMOUR -> { c.armourX = x; c.armourY = y; }
+			case KEYS -> { c.keysX = x; c.keysY = y; }
+			case ITEMS -> { c.itemsX = x; c.itemsY = y; }
+			case COOLDOWNS -> { c.cooldownsX = x; c.cooldownsY = y; }
+			case STATUS -> { c.statusX = x; c.statusY = y; }
 		}
 	}
 }

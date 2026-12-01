@@ -143,6 +143,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			if (want("perf")) perf(ctx, world);
 			if (want("cosall")) cosAll(ctx, world);
 			if (want("skeetdrag")) skeetDrag(ctx);
+			if (want("pvp")) pvp(ctx, world);
 		}
 		ctx.runOnClient(mc -> LmgConfig.get().welcomeSeen = true);
 	}
@@ -671,7 +672,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		scene(world);
 		world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
 		ctx.runOnClient(mc -> LmgConfig.get().myUid = 7);
-		page(2, 1);
+		page(2, 2);
 		ctx.setScreen(() -> new LmgSettingsScreen(null));
 		ctx.waitTicks(25);
 		ctx.takeScreenshot("v29-crosshair-page");
@@ -679,7 +680,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.waitTicks(15);
 		ctx.takeScreenshot("v29-crosshair-more");
 		ctx.setScreen(() -> null);
-		page(2, 2);
+		page(2, 3);
 		ctx.setScreen(() -> new LmgSettingsScreen(null));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("v29-hits-page");
@@ -706,7 +707,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 		ctx.runOnClient(mc -> System.out.println("[v29] after esc screen=" + mc.gui.screen()));
 		ctx.runOnClient(mc -> LmgConfig.get().menuStyle = LmgConfig.MenuStyle.SKEET);
-		page(2, 1);
+		page(2, 2);
 		ctx.setScreen(() -> new LmgSettingsScreen(null));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("v29-skeet-crosshair");
@@ -1463,6 +1464,95 @@ public class ShowcaseTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.lmg.client.screen.CosmeticsScreen(mc.gui.screen())));
 		ctx.waitTicks(40);
 		clickHatsTab(ctx, "world");
+	}
+
+	/** The PvP page and its panels: keystrokes, item counter, cooldowns (a real pearl throw), sprint status, totem pops. */
+	private void pvp(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		scene(world);
+		world.getServer().runCommand("gamemode survival @a");
+		world.getServer().runCommand("tp @a 0.5 -60 0.5 0 -60");
+		world.getServer().runCommand("clear @a");
+		world.getServer().runCommand("item replace entity @a hotbar.0 with ender_pearl 16");
+		world.getServer().runCommand("item replace entity @a hotbar.1 with golden_apple 5");
+		world.getServer().runCommand("item replace entity @a hotbar.2 with enchanted_golden_apple 1");
+		world.getServer().runCommand("item replace entity @a hotbar.3 with wind_charge 8");
+		world.getServer().runCommand("item replace entity @a hotbar.4 with arrow 30");
+		world.getServer().runCommand("item replace entity @a hotbar.5 with spectral_arrow 4");
+		world.getServer().runCommand("item replace entity @a hotbar.6 with end_crystal 12");
+		world.getServer().runCommand("item replace entity @a weapon.offhand with totem_of_undying");
+		world.getServer().runCommand("item replace entity @a inventory.0 with totem_of_undying");
+		world.getServer().runCommand("item replace entity @a armor.chest with diamond_chestplate");
+		ctx.runOnClient(mc -> {
+			var c = LmgConfig.get();
+			c.keystrokes = true;
+			c.itemCounter = true;
+			c.cooldownHud = true;
+			c.statusHud = true;
+			c.pvpHud = true;
+			c.totemPops = true;
+			c.equipped.clear();
+			c.pets.clear();
+			mc.options.toggleSprint().set(true);
+			mc.player.getInventory().setSelectedSlot(0);
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+		});
+		ctx.waitTicks(20);
+		// a real pearl throw (straight up), for a real cooldown
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+		ctx.waitTicks(4);
+		// pop a totem: survival, and more damage than you have health
+		world.getServer().runCommand("damage @p 100 minecraft:cactus");
+		ctx.waitTicks(6);
+		ctx.runOnClient(mc -> {
+			mc.options.keyUp.setDown(true);
+			mc.options.keySprint.setDown(true);
+			mc.options.keyAttack.setDown(true);
+		});
+		ctx.waitTicks(6);
+		ctx.takeScreenshot("pvp-hud");
+		System.out.println("LMGPVP bounds " + ctx.computeOnClient(mc -> {
+			StringBuilder b = new StringBuilder("gui " + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
+			for (var e : dev.lmg.client.hud.HudLayout.Element.values()) {
+				int[] r = dev.lmg.client.hud.HudLayout.bounds(e);
+				if (r != null) b.append(" | ").append(e).append(java.util.Arrays.toString(r)).append(dev.lmg.client.hud.HudLayout.atDefault(e) ? "" : " moved");
+			}
+			return b.toString();
+		}));
+		System.out.println("LMGPVP cooldowns=" + ctx.computeOnClient(mc -> ((dev.lmg.client.pvp.CooldownTimes) mc.player.getCooldowns()).lmg$cooldowns().keySet())
+				+ " pops(me)=" + ctx.computeOnClient(mc -> dev.lmg.client.pvp.TotemPops.of(mc.player))
+				+ " sprinting=" + ctx.computeOnClient(mc -> mc.player.isSprinting())
+				+ " totems left=" + ctx.computeOnClient(mc -> mc.player.getInventory().countItem(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)));
+		ctx.runOnClient(mc -> {
+			mc.options.keyUp.setDown(false);
+			mc.options.keySprint.setDown(false);
+			mc.options.keyAttack.setDown(false);
+		});
+		ctx.waitTicks(30);
+		System.out.println("LMGPVP after 1.5s cooldowns=" + ctx.computeOnClient(mc -> ((dev.lmg.client.pvp.CooldownTimes) mc.player.getCooldowns()).lmg$cooldowns().keySet()));
+		ctx.setScreen(() -> new dev.lmg.client.screen.HudEditorScreen(null));
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("pvp-hud-editor");
+		ctx.setScreen(() -> null);
+		page(2, 0);
+		ctx.setScreen(() -> new LmgSettingsScreen(null));
+		ctx.waitTicks(25);
+		ctx.takeScreenshot("pvp-page");
+		ctx.runOnClient(mc -> openMore(mc, "Item counter"));
+		ctx.waitTicks(15);
+		ctx.takeScreenshot("pvp-items-more");
+		ctx.setScreen(() -> null);
+		page(2, 2);
+		ctx.setScreen(() -> new LmgSettingsScreen(null));
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("pvp-crosshair-page");
+		ctx.setScreen(() -> null);
+		ctx.runOnClient(mc -> {
+			var c = LmgConfig.get();
+			c.keystrokes = c.itemCounter = c.cooldownHud = c.statusHud = c.pvpHud = false;
+			mc.options.toggleSprint().set(false);
+		});
+		world.getServer().runCommand("gamemode creative @a");
+		world.getServer().runCommand("clear @a");
 	}
 
 	/**

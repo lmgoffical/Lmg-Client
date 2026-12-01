@@ -300,6 +300,34 @@ public final class LmgConfig {
 	public boolean pvpHud = false, pvpCps = true, pvpCombo = true, pvpReach = true;
 	public boolean armourHud = false, armourHeld = true, armourNumbers = false;
 	public float pvpX = -1, pvpY = -1, armourX = -1, armourY = -1;
+
+	// ---- PvP extras (Combat > PvP) ----
+	/** W A S D, jump and the mouse buttons, lit up while held. */
+	public boolean keystrokes = false, keystrokesMouse = true, keystrokesCps = true, keystrokesSpace = true;
+	/** How many totems, golden apples, pearls... you're carrying (only kinds you have). */
+	public boolean itemCounter = false;
+	public java.util.List<String> itemCounterItems = itemCounterDefault();
+	/** Pearl, wind charge, chorus fruit... cooldowns with seconds left. */
+	public boolean cooldownHud = false;
+	/** "Sprinting (toggled)" / "Sneaking" text. */
+	public boolean statusHud = false;
+	/** Counts the totems each player pops (shown on the target info panel). */
+	public boolean totemPops = true, totemPopChat = false;
+	public float keysX = -1, keysY = -1, itemsX = -1, itemsY = -1, cooldownsX = -1, cooldownsY = -1, statusX = -1, statusY = -1;
+
+	/** Items the counter can show, in order: item id and the short name used in the settings. */
+	public static final String[][] ITEM_COUNTER_CHOICES = {
+			{"minecraft:totem_of_undying", "Totems"}, {"minecraft:golden_apple", "Golden apples"},
+			{"minecraft:enchanted_golden_apple", "Enchanted apples"}, {"minecraft:ender_pearl", "Ender pearls"},
+			{"minecraft:wind_charge", "Wind charges"}, {"minecraft:arrow", "Arrows (all kinds)"},
+			{"minecraft:experience_bottle", "Bottles o' enchanting"}, {"minecraft:end_crystal", "End crystals"},
+			{"minecraft:obsidian", "Obsidian"}, {"minecraft:cobweb", "Cobwebs"}};
+	/** The counter's starting items (a method, not a constant: the settings object is made before constants are set). */
+	public static java.util.List<String> itemCounterDefault() {
+		return new java.util.ArrayList<>(java.util.List.of("minecraft:totem_of_undying", "minecraft:golden_apple",
+				"minecraft:enchanted_golden_apple", "minecraft:ender_pearl", "minecraft:wind_charge", "minecraft:arrow",
+				"minecraft:experience_bottle", "minecraft:end_crystal"));
+	}
 	// ---- lens: in-game vignette, film grain, colour fringes ----
 	public int lensVignette = 0;         // 0 off, 1 soft, 2 strong
 	public int lensGrain = 0;            // 0 off, 1 light, 2 heavy

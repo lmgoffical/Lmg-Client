@@ -99,6 +99,11 @@ public final class Looks {
 				c.hitSound = LmgConfig.HitSound.DING;
 				c.pvpHud = true;
 				c.armourHud = true;
+				c.keystrokes = true;
+				c.itemCounter = true;
+				c.cooldownHud = true;
+				c.statusHud = true;
+				c.winterSettles = false;
 				c.targetOutline = true;
 				c.targetHud = true;
 				c.lowFire = true;
